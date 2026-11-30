@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.idea/
+.vscode/
+.DS_Store
+
+# Cranfield data comes from the LMS; keep it out of the public repo
+data/cran*
+# generated index files
+*.pkl
+*.idx
+index_out/

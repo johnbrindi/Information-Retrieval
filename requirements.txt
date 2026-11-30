@@ -1,0 +1,5 @@
+nltk
+numpy
+rank_bm25      # only to check our own BM25 numbers
+flask          # optional web interface
+pytest
