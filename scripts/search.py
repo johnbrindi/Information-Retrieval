@@ -1,8 +1,8 @@
-"""T13 - see TASKS.md. Run with: python -m scripts.search"""
+"""Task 8 - see TASKS.md. Run with: python -m scripts.search"""
 
 
 def main():
-    raise NotImplementedError("T13")
+    raise NotImplementedError("Task 8")
 
 
 if __name__ == "__main__":

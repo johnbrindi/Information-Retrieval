@@ -1,4 +1,4 @@
-"""M5 - Evaluation metrics (Lecture 8). Task: T10 in TASKS.md."""
+"""M5 - Evaluation metrics (Lecture 8). Task 6 in TASKS.md."""
 
 
 def average_precision(ranking, relevant):
@@ -12,10 +12,10 @@ def average_precision(ranking, relevant):
 
 
 def precision_at_k(ranking, relevant, k=10):
-    """T10"""
-    raise NotImplementedError("T10")
+    """Task 6"""
+    raise NotImplementedError("Task 6")
 
 
 def ndcg_at_k(ranking, gains, k=10):
-    """T10: gains = {doc_id: graded gain}."""
-    raise NotImplementedError("T10")
+    """Task 6: gains = {doc_id: graded gain}."""
+    raise NotImplementedError("Task 6")

@@ -1,4 +1,4 @@
-"""M2 - Positional inverted index (Lectures 2, 3, 5). Tasks: T3, T4 in TASKS.md.
+"""M2 - Positional inverted index (Lectures 2, 3, 5). Task 2 in TASKS.md.
 
 Agreed structure:  self.postings[term] = {doc_id: [positions]}
 """
@@ -14,18 +14,18 @@ class InvertedIndex:
 
     @classmethod
     def build(cls, docs, stem=True):
-        """T3: build the index from parsed Cranfield docs (title + abstract)."""
-        raise NotImplementedError("T3")
+        """Task 2: build the index from parsed Cranfield docs (title + abstract)."""
+        raise NotImplementedError("Task 2")
 
     def save(self, path):
-        """T4"""
-        raise NotImplementedError("T4")
+        """Task 2"""
+        raise NotImplementedError("Task 2")
 
     @classmethod
     def load(cls, path):
-        """T4"""
-        raise NotImplementedError("T4")
+        """Task 2"""
+        raise NotImplementedError("Task 2")
 
     def stats(self):
-        """T4: dict with vocabulary_size, num_postings, total_tokens, avg_doc_len, size_bytes."""
-        raise NotImplementedError("T4")
+        """Task 2: dict with vocabulary_size, num_postings, total_tokens, avg_doc_len, size_bytes."""
+        raise NotImplementedError("Task 2")

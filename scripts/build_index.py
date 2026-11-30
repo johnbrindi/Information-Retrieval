@@ -1,8 +1,8 @@
-"""T4 - see TASKS.md. Run with: python -m scripts.build_index"""
+"""Task 2 - see TASKS.md. Run with: python -m scripts.build_index"""
 
 
 def main():
-    raise NotImplementedError("T4")
+    raise NotImplementedError("Task 2")
 
 
 if __name__ == "__main__":

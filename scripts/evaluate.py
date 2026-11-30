@@ -1,8 +1,8 @@
-"""T11 - see TASKS.md. Run with: python -m scripts.evaluate"""
+"""Task 6 - see TASKS.md. Run with: python -m scripts.evaluate"""
 
 
 def main():
-    raise NotImplementedError("T11")
+    raise NotImplementedError("Task 6")
 
 
 if __name__ == "__main__":

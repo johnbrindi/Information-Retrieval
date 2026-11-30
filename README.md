@@ -7,7 +7,7 @@ We build an index over the Cranfield collection (1,398 abstracts, 225 queries), 
 Boolean and phrase search, rank results with tf-idf and BM25 (our own code), evaluate with
 P@10, MAP and nDCG@10, and add one improvement (Rocchio pseudo-relevance feedback).
 
-- **What to do:** [TASKS.md](TASKS.md) — pick a task
+- **What to do:** [TASKS.md](TASKS.md) — 8 tasks, one per member
 - **How to contribute:** [CONTRIBUTING.md](CONTRIBUTING.md) — clone, branch, pull request
 
 ## Milestones (from the project brief)
@@ -27,17 +27,17 @@ P@10, MAP and nDCG@10, and add one improvement (Rocchio pseudo-relevance feedbac
 ```
 ubasearch/
   cranfield.py   reads the Cranfield files               (given, from the starter code)
-  textproc.py    T1, T2
-  index.py       T3, T4
-  boolean.py     T5, T6, T7
-  ranking.py     T8, T9
-  metrics.py     T10   (average_precision given)
-  feedback.py    T12
-  snippets.py    T13
-scripts/         build_index (T4), evaluate (T11), search (T13), app (T14)
+  textproc.py    Task 1
+  index.py       Task 2
+  boolean.py     Task 3
+  ranking.py     Task 4 (tf-idf), Task 5 (BM25)
+  metrics.py     Task 6   (average_precision given)
+  feedback.py    Task 7
+  snippets.py    Task 8
+scripts/         build_index (Task 2), evaluate (Task 6), search + app (Task 8)
 tests/           conftest.py has a 3-document sample; add a test file per module
 data/            Cranfield files from the LMS (not committed)
-report/          report sections and figures (T16)
+report/          report sections and figures (Task 1)
 starter.py       the lecturer's starter program
 ```
 

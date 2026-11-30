@@ -1,4 +1,4 @@
-"""M4 - Ranked retrieval (Lectures 6, 7). Tasks: T8, T9 in TASKS.md.
+"""M4 - Ranked retrieval (Lectures 6, 7). Task 4 in TASKS.md.
 
 rank() returns ALL documents as [(doc_id, score), ...], best first.
 """
@@ -9,8 +9,8 @@ class TfIdfRanker:
         self.idx = idx
 
     def rank(self, query_text):
-        """T8"""
-        raise NotImplementedError("T8")
+        """Task 4"""
+        raise NotImplementedError("Task 4")
 
 
 class BM25Ranker:
@@ -18,5 +18,5 @@ class BM25Ranker:
         self.idx, self.k1, self.b = idx, k1, b
 
     def rank(self, query_text):
-        """T9"""
-        raise NotImplementedError("T9")
+        """Task 5"""
+        raise NotImplementedError("Task 5")
