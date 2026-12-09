@@ -3,7 +3,7 @@
 Group project for **Information Retrieval** (NAHPI, University of Bamenda, 2026/2027).
 15% of the course mark · group of 8 · **due Friday 18 December 2026** · 10-minute demo in Week 11/12.
 
-We build an index over the Cranfield collection (1,398 abstracts, 225 queries), support
+We build an index over the Cranfield collection (1,400 records, 2 of them empty, 225 queries), support
 Boolean and phrase search, rank results with tf-idf and BM25 (our own code), evaluate with
 P@10, MAP and nDCG@10, and add one improvement (Rocchio pseudo-relevance feedback).
 
@@ -36,15 +36,15 @@ ubasearch/
   snippets.py    Task 8
 scripts/         build_index (Task 2), evaluate (Task 6), search + app (Task 8)
 tests/           conftest.py has a 3-document sample; add a test file per module
-data/            Cranfield files from the LMS (not committed)
+data/            Cranfield files + the lecturer's starter.py and verify_data.py (given)
 report/          report sections and figures (Task 1)
-starter.py       the lecturer's starter program
 ```
 
 ## Running (once the tasks are done)
 
 ```bash
-python starter.py              # sanity check: MAP = 0.778
+python data/verify_data.py     # check the data files
+python data/starter.py         # lecturer's baseline: MAP = 0.2689
 python -m scripts.build_index  # build and save the index, print the statistics
 python -m scripts.search       # search from the command line
 python -m scripts.evaluate     # results table
@@ -62,5 +62,7 @@ python -m pytest               # tests
 | BM25 + Rocchio PRF | | | |
 
 ## Acknowledgements
-`starter.py`, `ubasearch/cranfield.py` and `average_precision` in `ubasearch/metrics.py` are adapted
+Everything in `data/` comes from the lecturer's project pack. The Cranfield 1400 collection is from the
+[University of Glasgow](https://ir.dcs.gla.ac.uk/resources/test_collections/cran/).
+`ubasearch/cranfield.py` and `average_precision` in `ubasearch/metrics.py` are adapted
 from the lecturer's starter code (IR lecture notes, pp. 173–177).

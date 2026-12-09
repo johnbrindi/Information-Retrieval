@@ -1,0 +1,4 @@
+# Keep the data byte-for-byte identical on Windows, so verify_data.py's checksums match
+data/cran* -text
+data/english_stopwords.txt -text
+data/CHECKSUMS.sha256 -text

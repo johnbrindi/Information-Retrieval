@@ -5,15 +5,16 @@ Agreed structure:  self.postings[term] = {doc_id: [positions]}
 
 
 class InvertedIndex:
-    def __init__(self, stem=True):
-        self.stem = stem
+    def __init__(self, stem=True, remove_stop=True):
+        self.stem = stem                 # queries must be normalized with
+        self.remove_stop = remove_stop   # these same two switches
         self.postings = {}   # term -> {doc_id: [positions]}
-        self.doc_len = {}    # doc_id -> number of terms
+        self.doc_len = {}    # doc_id -> number of terms (0 for the empty docs 471 and 995)
         self.titles = {}     # doc_id -> title (for display)
         self.texts = {}      # doc_id -> abstract (for snippets)
 
     @classmethod
-    def build(cls, docs, stem=True):
+    def build(cls, docs, stem=True, remove_stop=True):
         """Task 2: build the index from parsed Cranfield docs (title + abstract)."""
         raise NotImplementedError("Task 2")
 

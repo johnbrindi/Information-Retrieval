@@ -7,8 +7,6 @@ venv/
 .vscode/
 .DS_Store
 
-# Cranfield data comes from the LMS; keep it out of the public repo
-data/cran*
 # generated index files
 *.pkl
 *.idx

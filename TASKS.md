@@ -8,104 +8,188 @@ When all 8 tasks are merged, the project is complete.
 |---|---|---|---|---|---|
 | 1 | Text processing + architecture diagram + report assembly | `ubasearch/textproc.py`, `report/` | M1, Report | 3 (with 2) + 2 | |
 | 2 | Positional inverted index, save/load, statistics | `ubasearch/index.py`, `scripts/build_index.py` | M2 | | |
-| 3 | Boolean (AND/OR/NOT) and phrase search | `ubasearch/boolean.py` | M3 | 2 | |
+| 3 | Boolean (AND/OR/NOT) and phrase search | `ubasearch/boolean.py` | M3 | 2 | Joel Tchouamo |
 | 4 | tf-idf + cosine ranking | `ubasearch/ranking.py` (`TfIdfRanker`) | M4 | 3 (with 5) | |
 | 5 | BM25 ranking + check against `rank_bm25` | `ubasearch/ranking.py` (`BM25Ranker`), `tests/test_bm25_check.py` | M4 | | |
 | 6 | Metrics + evaluation of all 225 queries | `ubasearch/metrics.py`, `scripts/evaluate.py` | M5 | 3 | |
 | 7 | Improvement: Rocchio pseudo-relevance feedback | `ubasearch/feedback.py` | M6 | 2 | |
 | 8 | Interface: snippets, command-line search, Flask page | `ubasearch/snippets.py`, `scripts/search.py`, `scripts/app.py` | Interface | | |
 
-### Order of work
-```
-Task 1 ──► Task 2 ──► Task 3
-                 ├──► Task 4 ──┐
-                 └──► Task 5 ──┼──► Task 6 ──► Task 7
-                               └──► Task 8
-```
-Tasks 1, 3 (the merges part), 6 (the metrics part) and 8 (the snippets part) can start **today**.
-Everyone else writes their code against the function names already in the files; you don't have
-to wait for the earlier task to be merged. Just test it once that task is in `main`.
+## Start here (updated 9 December)
+
+The lecturer has sent the **real data** (already in `data/`) and a **guide with the numbers each step
+must produce**. Those numbers are the "Check" in each task below. **If yours don't match, fix it before
+you go on.**
+
+1. Get the latest code and test your setup: [CONTRIBUTING.md](CONTRIBUTING.md), section 1.
+2. Read your task below, write the code in the files listed, and run the check.
+3. Open a pull request.
+
+| Finish by | Tasks |
+|---|---|
+| Thu 10 Dec | **Task 1** code; Task 3 merged |
+| Fri 11 Dec | **Task 2** (Tasks 3, 4, 5, 7 and 8 need it) |
+| Sun 13 Dec | Tasks 4 and 5; the metrics in Task 6 |
+| Mon 14 Dec | Task 6 results table; Task 8 |
+| Tue 15 Dec | Task 7; **everyone's report note** |
+| Wed 16 Dec | Report put together (Task 1) |
+| Thu 17 Dec | Demo rehearsal, everyone present |
+| **Fri 18 Dec** | **Submit** |
+
+Waiting for another task? Write your code now using the function names in the files,
+and test it on the 3 sample documents in `tests/conftest.py`.
+
+### The three indexes (everyone read this)
+Task 2 builds three indexes, because ranking works better without stop words (*the, of, a*) but
+phrases like `"flow of air"` need them.
+
+| File | `stem` | `remove_stop` | Used for |
+|---|---|---|---|
+| `index_plain.pkl` | False | False | Boolean and phrase search (Tasks 3, 8) |
+| `index_nostem.pkl` | False | True | Ranking without stemming (Tasks 4, 5, 6) |
+| `index_stem.pkl` | True | True | Ranking with stemming (Tasks 4, 5, 6, 7, 8) |
+
+**Queries must be processed like the index they search.** In ranking code always write:
+`normalize(query, stem=idx.stem, remove_stop=idx.remove_stop)`
+
+### Group decisions (don't change them alone)
+- Index title + abstract: `doc["T"] + " " + doc["W"]`.
+- Keep the empty documents 471 and 995, so N = 1400.
+- Relevance codes 1–4 count as relevant; code -1 is ignored. A **small** code means **more** relevant.
+- Look up judgments with `q["qid"]`, never `q["id"]`.
+- BM25: k1 = 1.2, b = 0.75.
 
 ### Rules for every task
 - Don't rename the functions in the stub files. Other people's code calls them.
-- Add tests in `tests/test_<module>.py` (copy the style of `tests/test_cranfield.py`; the 3-document sample is in `tests/conftest.py`).
-- Write a short report note in `report/sections/task<N>.md`: what you did, choices and parameters, results.
-- You must be able to explain your code in the demo.
+- Add tests in `tests/test_<module>.py` (copy the style of `tests/test_cranfield.py`).
+- Write a short report note in `report/sections/task<N>.md`: what you did, your choices, your results.
+- You must be able to explain your code, and the rest of the project, in the demo.
 
 ---
 
-## Task 1 — Text processing (M1) + architecture diagram + report (Lecture 3)
-**Code:** `ubasearch/textproc.py`
-- `tokenize(text)`: lower-case the text and split it into words. Start from `re.findall(r"[a-z0-9]+", text.lower())`
-  (Lecture 2, §2.8) and decide how to handle hyphens and numbers.
-- A `STOP_WORDS` set, from `nltk.corpus.stopwords.words("english")` or your own list (Lecture 3, §3.3).
-- `normalize(text, stem=True, remove_stop=True)`: tokenize → drop stop words if `remove_stop` →
-  `PorterStemmer().stem()` if `stem` (Lecture 3, §3.8, step 2).
+## Task 1 — Text processing, diagram, report (M1, Lecture 3)
+**Files:** `ubasearch/textproc.py`, `report/` · **Needs:** nothing
 
-**Report:** draw the architecture diagram (parse → process → index → query → rank → evaluate), then
-put everyone's `report/sections/*` notes together into the 6–8 page report, including each member's contribution line.
-**Done when:** `normalize("Wings")` gives `["wing"]`, `normalize("Wings", stem=False)` gives `["wings"]`, the tests pass, and the report PDF is in `report/`.
+1. `tokenize(text)`: lower-case, then `re.findall(r"[a-z0-9]+", text)`. Use exactly this pattern, or nobody's numbers will match.
+2. Load the stop words from `data/english_stopwords.txt` (build the path from `__file__`, as `cranfield.py` does). No NLTK download needed.
+3. `normalize(text, stem=True, remove_stop=True)`: tokenize → remove stop words → Porter stem (`nltk.stem.PorterStemmer`), each only if its switch is on.
+4. Remember words already stemmed in a dictionary; it's much faster.
+5. Later: draw the architecture diagram and put all the notes together into the report. See `report/README.md`.
 
-## Task 2 — Positional inverted index (M2, Lectures 2, 3, 5)
-**Code:** `ubasearch/index.py`, `scripts/build_index.py`
-- `InvertedIndex.build(docs, stem)`: for each doc, process `doc["T"] + " " + doc["W"]` with
-  `normalize(..., remove_stop=False)` and fill `postings[term][doc_id] = [positions]`, plus `doc_len`, `titles`
-  and `texts` (Lecture 3, §3.8, step 3).
-- Helpers for the ranking tasks: `N`, `avgdl`, `df(term)`, `tf(term, doc_id)`.
-- `save(path)` / `load(path)` with `pickle`, and `stats()`: vocabulary size, number of postings, total tokens,
-  average document length, file size.
-- `scripts/build_index.py`: build the stemmed and unstemmed indexes from `data/`, save them, and print the stats (these go in the report).
+**Check:**
+- Query 1 becomes `similar law must obey construct aeroelast model heat high speed aircraft`
+- Document 1 begins `experiment investig aerodynam wing slipstream`
+- All documents together: 242,776 tokens with stop words, 143,833 without
 
-**Done when:** on the sample, `"slipstream"` is only in doc 1, 3 times; save → load gives the same index; and `python -m scripts.build_index` works.
+## Task 2 — Inverted index (M2, Lectures 2, 3, 5)
+**Files:** `ubasearch/index.py`, `scripts/build_index.py` · **Needs:** Task 1
+
+1. `InvertedIndex.build(docs, stem, remove_stop)`: normalize each document with those switches, number the resulting terms 0, 1, 2…, and fill `postings[term][doc_id] = [positions]`. Also fill `doc_len`, `titles` and `texts`.
+2. Give **every** document a `doc_len`, including 471 and 995 (length 0).
+3. Add helpers for the ranking tasks: properties `N` and `avgdl`, methods `df(term)` and `tf(term, doc_id)`.
+4. `save(path)` and `load(path)` with `pickle`, and `stats()`.
+5. `scripts/build_index.py`: build and save the three indexes above, and print their statistics.
+
+**Check:** `python -m scripts.build_index` gives
+
+| Index | Vocabulary | Postings | Tokens | Average length |
+|---|---|---|---|---|
+| `index_plain.pkl` | 7,467 | 122,680 | 242,776 | 173.4 |
+| `index_nostem.pkl` | 7,348 | 92,608 | 143,833 | 102.7 |
+| `index_stem.pkl` | 4,706 | 86,562 | 143,833 | 102.7 |
 
 ## Task 3 — Boolean and phrase search (M3, Lectures 2, 3)
-**Code:** `ubasearch/boolean.py`
-- `intersect`, `union`, `and_not`: two-pointer merges on sorted lists, **no Python sets** (Lecture 2, §2.4, §2.8).
-- `phrase_search(idx, '"flat plate"')`: find the docs that contain every term, then check for positions `p, p+1, …` (Lecture 3, §3.8, step 4).
-- `boolean_search(idx, query)`: split the query into tokens (a quoted phrase is one token) and evaluate with precedence NOT > AND > OR. Parentheses are a bonus.
+**Files:** `ubasearch/boolean.py`, `tests/test_boolean.py` · **Needs:** Tasks 1 and 2 for the last step
 
-**Done when:** on the sample, `plate AND NOT viscosity` gives `[3]`, `"flat plate"` gives `[2, 3]` and `"plate flat"` gives `[]`.
+**The code is written (on Joel's branch).** What's left:
+1. Open the pull request and get it merged.
+2. Once Task 2 is merged, turn the table below into tests using an index built with `stem=False, remove_stop=False`.
+
+**Check:** number of documents found
+
+| Query | Docs | Query | Docs |
+|---|---|---|---|
+| `boundary` | 458 | `heat AND transfer` | 183 |
+| `layer` | 397 | `supersonic OR hypersonic` | 408 |
+| `boundary AND layer` | 358 | `NOT flow` | 698 |
+| `boundary OR layer` | 497 | `"boundary layer"` | 352 |
+| `boundary AND NOT layer` | 100 | `"mach number"` | 300 |
+| `"heat transfer"` | 180 | `"boundary layer" AND NOT laminar` | 173 |
+
+The first five documents for `"heat transfer"` are 12, 21, 22, 23, 24.
 
 ## Task 4 — tf-idf + cosine (M4, Lecture 6)
-**Code:** `TfIdfRanker` in `ubasearch/ranking.py`
-- `rank(query)` returns **all** docs as `[(doc_id, score)]`, best first.
-- Use lnc.ltc weighting: log tf, idf = log(N/df) on the query side, cosine normalisation. Precompute the document vector lengths in `__init__`.
-- Normalise the query with the same `normalize` used for the documents.
+**Files:** `TfIdfRanker` in `ubasearch/ranking.py` · **Needs:** Task 2
 
-**Done when:** on the sample, `"boundary layer flat plate"` ranks doc 3 first. Name the weighting variant in your report note.
+1. Weight of a term, in documents and in the query: `(1 + log10(tf)) * log10(N / df)`.
+2. In `__init__`, compute each document's vector length once.
+3. `rank(query_text)`: for each query term, go through its postings only and add to each document's score. Then divide by the document and query lengths (watch for length 0).
+4. Return **all 1,400** documents as `[(doc_id, score)]`, best first. Documents with no match get 0; ties go by document number.
 
-## Task 5 — BM25 + check (M4, Lecture 7)
-**Code:** `BM25Ranker` in `ubasearch/ranking.py`, `tests/test_bm25_check.py`
-- score(d, q) = Σ idf(t) · tf·(k1+1) / (tf + k1·(1 − b + b·|d|/avgdl)). Write it yourself; no library.
-- Try a few k1 values (1.2–2.0) and b values (0.5–0.9) on the real data, and report the best ones.
-- Test: compare against `rank_bm25.BM25Okapi` on the real data. Its idf is slightly different, so compare the top-10 overlap or the MAP, not the exact scores. Skip the test if `data/` is missing.
+**Check** (using Task 6's script, within about 0.02): MAP **0.254** without stemming, **0.276** with stemming.
 
-**Done when:** on the sample, `"wing slipstream"` ranks doc 1 first, and the check test passes.
+## Task 5 — BM25 (M4, Lecture 7)
+**Files:** `BM25Ranker` in `ubasearch/ranking.py`, `tests/test_bm25_check.py` · **Needs:** Task 2
 
-## Task 6 — Metrics + evaluation (M5, Lecture 8)
-**Code:** `ubasearch/metrics.py`, `scripts/evaluate.py`
-- `precision_at_k`, and `ndcg_at_k` (DCG = Σ gain_i / log2(i+1) ÷ ideal DCG). `average_precision` is already given.
-- `scripts/evaluate.py`: load the data with `cranfield.load_collection()`, run all 225 queries for
-  tf-idf and BM25, **with and without stemming**, and print a Markdown table of mean P@10, MAP and nDCG@10.
-- ⚠ Look up relevance with **`q["qid"]`, not `q["id"]`**. If MAP is about 0, this is the reason.
-- Paste the table into the README → Results.
+1. Score = Σ idf(t) · tf·(k1+1) / (tf + k1·(1 − b + b·doc_len/avgdl)), with idf = ln((N − df + 0.5) / (df + 0.5)).
+2. That idf goes **negative** for very common words (here, `flow`). Use `max(0, idf)` and say so in your note.
+3. `rank_weighted({term: weight})`: multiply each term's score by its weight. `rank(query_text)` normalizes the query, then calls it. Task 7 needs `rank_weighted`.
+4. Return all 1,400 documents, as in Task 4.
+5. Test: compare your MAP with `rank_bm25.BM25Okapi(token_lists, k1=1.2, b=0.75)` on the same tokens. The library is **only for checking**; the BM25 we submit must be ours.
 
-**Done when:** you have metric tests with hand-calculated values, and the full table is in the README.
+**Check** (using Task 6's script, within about 0.02): MAP **0.291** without stemming, **0.314** with stemming.
 
-## Task 7 — Rocchio pseudo-relevance feedback (M6, Lecture 9)
-**Code:** `ubasearch/feedback.py`, plus a "BM25 + PRF" row added to `scripts/evaluate.py`
-- Run BM25 and treat the top-k docs as relevant.
-- q′ = α·q + β·centroid(top-k doc term vectors). Keep the n highest-weighted terms and re-rank with BM25 using those weights.
-- Try k ∈ {5, 10}, β ∈ {0.5, 0.75} and n ∈ {10, 20}, and report the best setting.
+## Task 6 — Evaluation (M5, Lecture 8)
+**Files:** `ubasearch/metrics.py`, `scripts/evaluate.py` · **Needs:** nothing for step 1; Tasks 4 and 5 after that
 
-**Done when:** the PRF row is in the results table, and your note explains why it helped or didn't.
+1. `precision_at_k` and `ndcg_at_k`. You may adapt them from `data/starter.py` if you credit it, but our `ndcg_at_k` receives gains (4, 3, 2, 1), not codes. Test them with values worked out by hand.
+2. `scripts/evaluate.py`: run all 225 queries on the four configurations below and print the table. `cranfield.load_collection()` gives you the documents, queries and judgments.
+3. Save each query's average precision to `results/ap_per_query.csv`.
+4. Copy the table into the README, under Results.
+5. Report note: take the 5 queries stemming helped most and the 5 it hurt most, and explain why. **The marks are for this discussion**, not just the table.
 
-## Task 8 — Interface (deliverable 2)
-**Code:** `ubasearch/snippets.py`, `scripts/search.py`, `scripts/app.py`
-- `make_snippet(text, query_terms)`: about 160 characters around the first query word.
-- `scripts/search.py`: a loop that reads a query and prints the top 10 as `rank. [doc id] title` plus the snippet.
-  If the query has `AND`/`OR`/`NOT`/quotes, use `boolean_search`; otherwise use BM25. Load the saved index from Task 2.
-- `scripts/app.py`: a Flask page with a search box that shows the same top 10 (`render_template_string`, one route).
-- You'll also drive the 10-minute demo.
+**Check:** within about 0.02 of
 
-**Done when:** both `python -m scripts.search` and `python -m scripts.app` work with Boolean, phrase and free-text queries.
+| Configuration | P@10 | MAP | nDCG@10 |
+|---|---|---|---|
+| tf-idf, no stemming | 0.204 | 0.254 | 0.310 |
+| tf-idf, stemming | 0.221 | 0.276 | 0.337 |
+| BM25, no stemming | 0.231 | 0.291 | 0.356 |
+| BM25, stemming | 0.238 | 0.314 | 0.372 |
+
+These are the lecturer's numbers. **Report the ones our own code produces.**
+
+## Task 7 — Improvement: Rocchio feedback (M6, Lecture 9)
+**Files:** `ubasearch/feedback.py`, plus one row in `scripts/evaluate.py` · **Needs:** Tasks 5 and 6
+
+1. Run BM25 on `index_stem.pkl` and take the top **10** documents.
+2. `rocchio_expand(...)`: average those documents' tf-idf vectors and pick the **10** strongest terms not already in the query. Original terms keep weight 1.0 (or their count in the query); new ones get **0.5**.
+3. Search again with `BM25Ranker.rank_weighted(...)`.
+4. Add a "BM25 + Rocchio" row to the results table, and count how many queries got better and how many got worse.
+5. Keep the settings 10, 10 and 0.5. Trying many and reporting the best is not a fair test, and the lecturer warns against it.
+
+**Check:** MAP about **0.336**, against 0.314 for BM25 alone.
+
+## Task 8 — Interface and demo
+**Files:** `ubasearch/snippets.py`, `scripts/search.py`, `scripts/app.py` · **Needs:** nothing for step 1; Tasks 2, 3 and 5 after that
+
+1. `make_snippet(text, query_terms)`: about 160 characters (25 words) around the first query word.
+2. `scripts/search.py`: read a query and show the top 10 with document number, title and snippet. Let the user choose **ranked** (BM25, `index_stem.pkl`) or **Boolean** (`boolean_search`, `index_plain.pkl`).
+3. `scripts/app.py`: the same on a small Flask page. The brief accepts either one, so finish the command line first.
+4. Load the indexes once at start-up. Show `(no title)` for documents 471 and 995.
+5. Plan the 10-minute demo: 1 min architecture, 4 min live queries (ranked, Boolean, phrase), 3 min results, 2 min questions.
+
+**Check:** query 1 shows 10 results in under a second. An empty query, an unknown word and a mistyped Boolean query each give a message, not a crash.
+
+---
+
+## If your numbers look wrong
+
+| What you see | Likely cause |
+|---|---|
+| MAP about 0.01 | You used `q["id"]` instead of `q["qid"]` |
+| MAP about 0.165 with stemming | The index is stemmed but the queries aren't |
+| BM25 MAP about 0.17 | Stop words kept and idf negative: use an index with `remove_stop=True` |
+| nDCG a little low | Gains reversed: code 1 must give gain 4 |
+| 225 queries take minutes | You loop over all documents instead of only the postings |
+| Counts differ from Task 2 or 3 | Different tokeniser or stop words: compare one document word by word |

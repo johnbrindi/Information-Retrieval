@@ -18,5 +18,9 @@ class BM25Ranker:
         self.idx, self.k1, self.b = idx, k1, b
 
     def rank(self, query_text):
-        """Task 5"""
+        """Task 5: normalize the query, then call rank_weighted with weight 1 per term occurrence."""
+        raise NotImplementedError("Task 5")
+
+    def rank_weighted(self, weights):
+        """Task 5: like rank(), but takes {term: weight}. Task 7 calls this."""
         raise NotImplementedError("Task 5")
