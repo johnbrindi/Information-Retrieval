@@ -71,5 +71,25 @@ The three checks in TASKS.md all pass:
 Documents 471 and 995 have no title and no abstract, so they normalize to empty
 lists. They are kept so that N stays 1,400, as the group agreed.
 
+## Limitations
+
+The token pattern splits decimal numbers. `15.4` becomes `15` and `4`, because
+the full stop is a separator like any other punctuation. The collection has 813
+decimals spread over 298 of the 1,400 documents, and one query contains one
+(`15.4` in query 182), so a query asking for a particular Mach or Reynolds
+value cannot match it exactly.
+
+We kept the pattern anyway. It is the one the group agreed on and every count
+in this report depends on it, so changing it now would invalidate the index
+statistics in Task 2 and the evaluation numbers in Task 6. The honest fix would
+be a pattern that keeps digits and full stops together, such as
+`[a-z]+|[0-9]+(?:\.[0-9]+)?`, and rebuilding every number from scratch.
+
+The other limitation is the stemmer itself. Porter is a set of suffix rules,
+not a dictionary, so it produces stems that are not words (`similarity` gives
+`similar`, `aeroelastic` gives `aeroelast`) and it sometimes merges words that
+should stay apart. That is the trade we accept for matching `heated` against
+`heating`, and Task 6 measures whether the trade pays off.
+
 Tests are in `tests/test_textproc.py`: the three checks above, the behaviour of
 each switch, and the two empty documents.
