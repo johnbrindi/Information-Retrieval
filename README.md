@@ -7,6 +7,7 @@ We build an index over the Cranfield collection (1,400 records, 2 of them empty,
 Boolean and phrase search, rank results with tf-idf and BM25 (our own code), evaluate with
 P@10, MAP and nDCG@10, and add one improvement (Rocchio pseudo-relevance feedback).
 
+- **Lecturer's documents:** [docs/](docs/): the project brief and the **step-by-step guide** (read the guide!)
 - **What to do:** [TASKS.md](TASKS.md) — 8 tasks, one per member
 - **How to contribute:** [CONTRIBUTING.md](CONTRIBUTING.md) — clone, branch, pull request
 
@@ -36,6 +37,7 @@ ubasearch/
   snippets.py    Task 8
 scripts/         build_index (Task 2), evaluate (Task 6), search + app (Task 8)
 tests/           conftest.py has a 3-document sample; add a test file per module
+docs/            lecturer's project brief and step-by-step guide (PDF)
 data/            Cranfield files + the lecturer's starter.py and verify_data.py (given)
 report/          report sections and figures (Task 1)
 ```
