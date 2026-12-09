@@ -6,7 +6,7 @@ When all 8 tasks are merged, the project is complete.
 
 | # | Task | Files | Milestone | Marks | Who |
 |---|---|---|---|---|---|
-| 1 | Text processing + architecture diagram + report assembly | `ubasearch/textproc.py`, `report/` | M1, Report | 3 (with 2) + 2 | |
+| 1 | Text processing + architecture diagram + report assembly | `ubasearch/textproc.py`, `report/` | M1, Report | 3 (with 2) + 2 | Nkwain Blaise Ngam |
 | 2 | Positional inverted index, save/load, statistics | `ubasearch/index.py`, `scripts/build_index.py` | M2 | | |
 | 3 | Boolean (AND/OR/NOT) and phrase search | `ubasearch/boolean.py` | M3 | 2 | Joel Tchouamo |
 | 4 | tf-idf + cosine ranking | `ubasearch/ranking.py` (`TfIdfRanker`) | M4 | 3 (with 5) | |
