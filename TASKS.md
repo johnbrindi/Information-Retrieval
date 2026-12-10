@@ -12,7 +12,7 @@ When all 8 tasks are merged, the project is complete.
 | 4 | tf-idf + cosine ranking | `ubasearch/ranking.py` (`TfIdfRanker`) | M4 | 3 (with 5) | |
 | 5 | BM25 ranking + check against `rank_bm25` | `ubasearch/ranking.py` (`BM25Ranker`), `tests/test_bm25_check.py` | M4 | | |
 | 6 | Metrics + evaluation of all 225 queries | `ubasearch/metrics.py`, `scripts/evaluate.py` | M5 | 3 | |
-| 7 | Improvement: Rocchio pseudo-relevance feedback | `ubasearch/feedback.py` | M6 | 2 | |
+| 7 | Improvement: Rocchio pseudo-relevance feedback | `ubasearch/feedback.py` | M6 | 2 |Betty Barbarah |
 | 8 | Interface: snippets, command-line search, Flask page | `ubasearch/snippets.py`, `scripts/search.py`, `scripts/app.py` | Interface | | |
 
 ## Start here (updated 9 December)
