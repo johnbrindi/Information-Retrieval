@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 615" width="1100" height="615" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#334155"/></marker><style>.t{font-size:13.5px;font-weight:700;text-anchor:middle;fill:#0f172a}.s{font-size:12px;text-anchor:middle;fill:#334155}.l{font-size:11.5px;fill:#334155;font-style:italic}.p{font-size:15px;font-weight:700;fill:#1e293b}</style></defs>
+<rect width="1100" height="615" fill="#ffffff"/>
+<rect x="15" y="15" width="340" height="560" rx="14" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.2"/>
+<text x="31" y="39" class="p">1  Offline indexing (run once)</text>
+<rect x="375" y="15" width="360" height="560" rx="14" fill="#f0fdf4" stroke="#86efac" stroke-width="1.2"/>
+<text x="391" y="39" class="p">2  Online query processing</text>
+<rect x="755" y="15" width="330" height="560" rx="14" fill="#fff7ed" stroke="#fdba74" stroke-width="1.2"/>
+<text x="771" y="39" class="p">3  Evaluation (M5)</text>
+<path d="M60 63 h95.0 l6 -8 h149.0 v52 h-250 z" fill="#e2e8f0" stroke="#475569" stroke-width="1.3"/>
+<text x="185.0" y="77.0" class="t">cran.all.1400</text>
+<text x="185.0" y="93.0" class="s">1,400 documents (title + abstract)</text>
+<rect x="60" y="140" width="250" height="56" rx="9" fill="#ffffff" stroke="#475569" stroke-width="1.3"/>
+<text x="185.0" y="164.0" class="t">cranfield.py</text>
+<text x="185.0" y="180.0" class="s">parse .I .T .W fields</text>
+<rect x="60" y="228" width="250" height="56" rx="9" fill="#ffffff" stroke="#475569" stroke-width="1.3"/>
+<text x="185.0" y="244.0" class="t">textproc.py  (M1)</text>
+<text x="185.0" y="260.0" class="s">[a-z0-9]+ tokens, lower-case,</text>
+<text x="185.0" y="276.0" class="s">198 stop words, Porter stem</text>
+<rect x="60" y="318" width="250" height="72" rx="9" fill="#ffffff" stroke="#475569" stroke-width="1.3"/>
+<text x="185.0" y="334.0" class="t">index.py  (M2)</text>
+<text x="185.0" y="350.0" class="s">positional inverted index</text>
+<text x="185.0" y="366.0" class="s">term → {doc: [positions]}</text>
+<text x="185.0" y="382.0" class="s">doc lengths, N, avgdl</text>
+<path d="M60 434 v52 a125.0 9 0 0 0 250 0 v-52" fill="#dbeafe" stroke="#475569" stroke-width="1.3"/>
+<ellipse cx="185.0" cy="434" rx="125.0" ry="9" fill="#dbeafe" stroke="#475569" stroke-width="1.3"/>
+<text x="185.0" y="460.0" class="t">index/*.json</text>
+<text x="185.0" y="476.0" class="s">default · nostem · phrase · raw</text>
+<path d="M185 107 L185 138" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M185 196 L185 226" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M185 284 L185 316" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M185 390 L185 423" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="192" y="410" class="l">save / load</text>
+<rect x="415" y="55" width="280" height="58" rx="9" fill="#dcfce7" stroke="#475569" stroke-width="1.3"/>
+<text x="555.0" y="72.0" class="t">Interface</text>
+<text x="555.0" y="88.0" class="s">search.py (command line)</text>
+<text x="555.0" y="104.0" class="s">app.py (Flask web page)</text>
+<rect x="415" y="150" width="280" height="58" rx="9" fill="#ffffff" stroke="#475569" stroke-width="1.3"/>
+<text x="555.0" y="167.0" class="t">engine.py</text>
+<text x="555.0" y="183.0" class="s">ranked · Boolean · auto mode</text>
+<text x="555.0" y="199.0" class="s">query processed like the index</text>
+<rect x="395" y="262" width="150" height="72" rx="9" fill="#ffffff" stroke="#475569" stroke-width="1.3"/>
+<text x="470.0" y="278.0" class="t">boolean.py  (M3)</text>
+<text x="470.0" y="294.0" class="s">AND · OR · NOT</text>
+<text x="470.0" y="310.0" class="s">merges; "phrases"</text>
+<text x="470.0" y="326.0" class="s">via positions</text>
+<rect x="565" y="262" width="150" height="72" rx="9" fill="#ffffff" stroke="#475569" stroke-width="1.3"/>
+<text x="640.0" y="278.0" class="t">ranking.py  (M4)</text>
+<text x="640.0" y="294.0" class="s">tf-idf + cosine</text>
+<text x="640.0" y="310.0" class="s">BM25</text>
+<text x="640.0" y="326.0" class="s">k1 = 1.2, b = 0.75</text>
+<rect x="565" y="370" width="150" height="64" rx="9" fill="#ffffff" stroke="#475569" stroke-width="1.3"/>
+<text x="640.0" y="390.0" class="t">feedback.py  (M6)</text>
+<text x="640.0" y="406.0" class="s">Rocchio PRF</text>
+<text x="640.0" y="422.0" class="s">k=10, m=10, w=0.5</text>
+<rect x="415" y="470" width="280" height="56" rx="9" fill="#dcfce7" stroke="#475569" stroke-width="1.3"/>
+<text x="555.0" y="494.0" class="t">snippets.py</text>
+<text x="555.0" y="510.0" class="s">top 10: number, title, snippet</text>
+<path d="M555 113 L555 148" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="562" y="135" class="l">query</text>
+<path d="M500 208 L470 260" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M610 208 L640 260" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M640 336 L640 368" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#ah)" marker-start="url(#ah)"/>
+<text x="648" y="356" class="l">2 passes</text>
+<path d="M470 334 L510 468" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M600 434 L580 468" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M695 498 L722 498 L722 84 L697 84" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="0" y="0" class="l" transform="translate(729 330) rotate(90)">results</text>
+<path d="M310 460 L350 460 L350 179 L413 179" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="0" y="0" class="l" transform="translate(345 360) rotate(-90)">loaded once</text>
+<path d="M775 63 h51.3 l6 -8 h77.7 v52 h-135 z" fill="#e2e8f0" stroke="#475569" stroke-width="1.3"/>
+<text x="842.5" y="77.0" class="t">cran.qry</text>
+<text x="842.5" y="93.0" class="s">225 queries</text>
+<path d="M930 63 h53.2 l6 -8 h80.8 v52 h-140 z" fill="#e2e8f0" stroke="#475569" stroke-width="1.3"/>
+<text x="1000.0" y="77.0" class="t">cranqrel</text>
+<text x="1000.0" y="93.0" class="s">1,837 judgments</text>
+<rect x="800" y="170" width="250" height="72" rx="9" fill="#ffffff" stroke="#475569" stroke-width="1.3"/>
+<text x="925.0" y="186.0" class="t">evaluate.py</text>
+<text x="925.0" y="202.0" class="s">all 225 queries × each model:</text>
+<text x="925.0" y="218.0" class="s">tf-idf, BM25, BM25 + PRF,</text>
+<text x="925.0" y="234.0" class="s">with / without stemming</text>
+<rect x="800" y="300" width="250" height="56" rx="9" fill="#ffffff" stroke="#475569" stroke-width="1.3"/>
+<text x="925.0" y="324.0" class="t">metrics.py</text>
+<text x="925.0" y="340.0" class="s">P@10 · MAP · nDCG@10</text>
+<rect x="800" y="410" width="250" height="64" rx="9" fill="#ffedd5" stroke="#475569" stroke-width="1.3"/>
+<text x="925.0" y="430.0" class="t">Results table</text>
+<text x="925.0" y="446.0" class="s">report and README;</text>
+<text x="925.0" y="462.0" class="s">per-query AP for discussion</text>
+<path d="M842 107 L842 168" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M1000 107 L1000 140 L1068 140 L1068 328 L1052 328" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="0" y="0" class="l" transform="translate(1073 180) rotate(90)">relevance codes</text>
+<path d="M925 242 L925 298" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M925 356 L925 408" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M185 495 L185 600 L785 600 L785 206 L798 206" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#ah)" stroke-dasharray="5 4"/>
+<text x="420" y="594" class="l">same indexes and rankers</text>
+</svg>

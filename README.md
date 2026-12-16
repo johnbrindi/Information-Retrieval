@@ -10,6 +10,7 @@ P@10, MAP and nDCG@10, and add one improvement (Rocchio pseudo-relevance feedbac
 - **Lecturer's documents:** [docs/](docs/): the project brief and the **step-by-step guide** (read the guide!)
 - **What to do:** [TASKS.md](TASKS.md) — 8 tasks, one per member
 - **How to contribute:** [CONTRIBUTING.md](CONTRIBUTING.md) — clone, branch, pull request
+- **Report:** [report/UBaSearch_Report.pdf](report/UBaSearch_Report.pdf) (editable: [.docx](report/UBaSearch_Report.docx)); architecture diagram in [report/figures/](report/figures/)
 
 ## Milestones (from the project brief)
 
@@ -55,6 +56,14 @@ python -m scripts.rocchio_experiment --stem   # Rocchio improvement against BM25
 python -m scripts.evaluate          # results table (Task 6)
 python -m pytest                    # tests
 ```
+
+## Hosting the web page online (Render, free)
+
+1. Sign in at <https://render.com> with GitHub.
+2. **New + → Blueprint**, choose this repository. Render reads `render.yaml`: it installs the
+   requirements, builds the indexes and starts `gunicorn scripts.app:app`.
+3. After the first deploy (a few minutes) the page is at `https://ubasearch.onrender.com`
+   (or the name Render shows). A free service sleeps when unused; the first visit then takes about a minute.
 
 ## Results
 

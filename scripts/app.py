@@ -1,4 +1,7 @@
-"""Task 8 - web interface. Run with: python -m scripts.app, then open http://127.0.0.1:5000"""
+"""Task 8 - web interface. Run with: python -m scripts.app, then open http://127.0.0.1:5000
+
+On a server: gunicorn scripts.app:app (see render.yaml).
+"""
 from flask import Flask, render_template_string, request
 
 from ubasearch.engine import SearchEngine
@@ -67,8 +70,8 @@ def home():
         mode = "auto"
     result = None
     if "q" in request.args:
-        engine.feedback = mode == "feedback"
-        result = engine.search(query, "ranked" if mode == "feedback" else mode)
+        result = engine.search(query, "ranked" if mode == "feedback" else mode,
+                               feedback=(mode == "feedback"))
         words = query.replace('"', " ").split()
         for hit in result.hits:
             hit.parts = snippet_parts(hit.text, words)
@@ -77,4 +80,5 @@ def home():
 
 
 if __name__ == "__main__":
-    app.run(debug=False)
+    import os
+    app.run(host="127.0.0.1", port=int(os.environ.get("PORT", 5000)), debug=False)

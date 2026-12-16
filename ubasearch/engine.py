@@ -105,14 +105,17 @@ class SearchEngine:
     def detect_mode(query):
         return "boolean" if '"' in query or any(w in OPERATORS for w in query.replace("(", " ").replace(")", " ").split()) else "ranked"
 
-    def search(self, query, mode="auto", k=10):
+    def search(self, query, mode="auto", k=10, feedback=None):
+        """Answer `query`. feedback=None uses the engine's setting; True/False overrides it
+        for this query only (the web page uses this, so visitors do not share a setting)."""
+        use_feedback = self.feedback if feedback is None else (feedback and self.rocchio is not None)
         query = query.strip()
         if mode == "auto":
             mode = self.detect_mode(query)
         if not query:
             return SearchResult(query, mode, "", message="Please type a query.")
         start = time.perf_counter()
-        result = self._boolean(query, k) if mode == "boolean" else self._ranked(query, k)
+        result = self._boolean(query, k) if mode == "boolean" else self._ranked(query, k, use_feedback)
         result.seconds = time.perf_counter() - start
         return result
 
@@ -125,16 +128,16 @@ class SearchEngine:
         return [Hit(r, d, idx.titles.get(d) or NO_TITLE, idx.texts.get(d, ""), s)
                 for r, (d, s) in enumerate(ranked_ids[:k], start=1)]
 
-    def _ranked(self, query, k):
+    def _ranked(self, query, k, feedback):
         idx = self.ranking_index
-        mode = "ranked + feedback" if self.feedback else "ranked"
-        result = SearchResult(query, mode, self.model + (" + Rocchio" if self.feedback else ""))
+        mode = "ranked + feedback" if feedback else "ranked"
+        result = SearchResult(query, mode, self.model + (" + Rocchio" if feedback else ""))
         result.unknown_terms = self._unknown(idx, query)
         if not [t for t in idx.normalize_query(query) if t in idx.postings]:
             result.message = "None of the query words are in the collection." if idx.normalize_query(query) \
                 else "The query has only very common words (like 'the' or 'of'); add a content word."
             return result
-        ranker = self.rocchio if self.feedback else self.ranker
+        ranker = self.rocchio if feedback else self.ranker
         matching = [(d, s) for d, s in ranker.rank(query) if s > 0]
         result.total = len(matching)
         result.hits = self._hits(idx, matching, k)
