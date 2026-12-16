@@ -1,3 +1,13 @@
+"""Task 7 - stand-alone Rocchio experiment (Betty Barbarah).
+
+Builds its own index and BM25 so the improvement can be measured on its own,
+with settings fixed in advance (default) or chosen on the odd-numbered queries
+and reported on the even-numbered ones (--tune). The team's reusable version
+of the same method is in ubasearch/feedback.py.
+
+    python -m scripts.rocchio_experiment --stem
+    python -m scripts.rocchio_experiment --stem --tune
+"""
 import argparse
 import csv
 import itertools
@@ -198,14 +208,14 @@ def show(label, base, new, qids):
 
 def main():
     ap = argparse.ArgumentParser(description='Rocchio feedback experiment on Cranfield')
-    ap.add_argument('--data', default='.', help='folder with the Cranfield files')
+    ap.add_argument('--data', default=str(Path(__file__).resolve().parent.parent / 'data'), help='folder with the Cranfield files')
     ap.add_argument('--stem', action='store_true', help='Porter stemming (needs nltk)')
     ap.add_argument('-k', type=int, default=10, help='top documents assumed relevant')
     ap.add_argument('-m', type=int, default=10, help='expansion terms to add')
     ap.add_argument('-w', type=float, default=0.5, help='weight of an expansion term')
     ap.add_argument('--weighting', choices=['flat', 'scaled'], default='flat')
     ap.add_argument('--tune', action='store_true', help='choose k, m, w on odd-numbered queries, report on even ones')
-    ap.add_argument('--csv', default='feedback_per_query.csv', help='per-query results file')
+    ap.add_argument('--csv', default='results/rocchio_per_query.csv', help='per-query results file')
     args = ap.parse_args()
     data = Path(args.data)
     docs = read_records(data / 'cran.all.1400')
@@ -242,6 +252,7 @@ def main():
         show('(for reference) odd-numbered queries, used for tuning', base, new, odd)
     else:
         show('All queries (settings fixed in advance)', base, new, [q['qid'] for q in queries])
+    Path(args.csv).parent.mkdir(parents=True, exist_ok=True)
     with open(args.csv, 'w', newline='') as f:
         wr = csv.writer(f)
         wr.writerow(['qid', 'ap_baseline', 'ap_rocchio', 'p10_baseline', 'p10_rocchio', 'ndcg_baseline', 'ndcg_rocchio'])
