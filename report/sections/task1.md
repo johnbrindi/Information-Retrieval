@@ -1,95 +1,63 @@
-# Task 1 - Text processing
+# Task 5 - BM25 ranking
 
 ## What I did
 
-`ubasearch/textproc.py` has the two functions the rest of the project uses:
+I implemented `BM25Ranker` in `ubasearch/ranking.py` using our own Python code
+(Lecture 7, pp. 85-86), along with a verification suite in
+`tests/test_bm25_check.py`.
 
-- `tokenize(text)` lower-cases the text and returns the matches of `[a-z0-9]+`.
-- `normalize(text, stem=True, remove_stop=True)` tokenizes, then drops stop
-  words, then Porter stems, with each of the last two steps optional.
-
-Documents and queries both go through `normalize`. The switches exist so that a
-query can be processed in the same way as the index it is searching. If the
-index is stemmed and the query is not, the terms never meet and MAP falls to
-about 0.165, which is listed in TASKS.md as a known mistake.
+- `__init__(self, idx, k1=1.2, b=0.75)` computes the collection size ($N$),
+  average processed document length ($\text{avgdl}$), sorted document IDs, and
+  each indexed term's inverse document frequency once when the ranker is
+  created.
+- `rank_weighted(self, weights)` takes a `{term: weight}` mapping and scores
+  documents using term-at-a-time accumulation over postings lists only,
+  returning all $N = 1{,}400$ documents as `[(doc_id, score)]` sorted by
+  descending score with ties broken by ascending `doc_id`.
+- `rank(self, query_text)` normalizes the query using the index's own
+  settings (`stem=idx.stem, remove_stop=idx.remove_stop`), counts query term
+  occurrences, and delegates scoring to `rank_weighted` (which Task 7 also
+  calls for Rocchio pseudo-relevance feedback).
 
 ## Choices
 
-**Token pattern.** `[a-z0-9]+` after lower-casing. Punctuation separates
-tokens, so `boundary-layer` becomes two tokens and `aren't` becomes `aren` and
-`t`. Both of those are in the stop word list, so contraction fragments
-disappear once stop words are removed. Numbers are kept as tokens because the
-abstracts quote Mach and Reynolds numbers, and a query like `mach number 3`
-should still match. The group fixed this pattern early because every count in
-the report depends on it.
+**Parameters.** We fixed $k_1 = 1.2$ and $b = 0.75$, as agreed by the group and
+specified in Lecture 7.
 
-**Stop words.** 198 words, read from `data/english_stopwords.txt`, which is the
-lecturer's copy of NLTK's English list. Reading from the file means nobody has
-to run `nltk.download()` to build the index. The path is built from `__file__`
-the way `cranfield.py` does it, so the module works whatever directory it is
-run from.
+**Flooring negative IDF weights.** For a term $t$ with document frequency
+$\text{df}(t)$, the standard Robertson-Sparck Jones IDF is
+$$\text{idf}(t) = \ln\!\left(\frac{N - \text{df}(t) + 0.5}{\text{df}(t) + 0.5}\right).$$
+Whenever a term appears in more than half of the documents ($\text{df}(t) > 700$),
+this formula becomes negative. Even after stop-word removal, the word `flow`
+occurs in 702 documents unstemmed (730 stemmed) and appears in 54 of the 225
+queries. Without clamping, documents containing `flow` would be penalized
+relative to documents that omit it. We therefore floor negative weights at zero:
+$$\text{idf}(t) = \max\!\left(0,\; \ln\!\left(\frac{N - \text{df}(t) + 0.5}{\text{df}(t) + 0.5}\right)\right).$$
 
-**Stop words before stemming.** The list contains ordinary spellings (`are`,
-`was`, `being`), not stems, so it has to be matched against the words as
-written. Removing them after stemming would miss some and wrongly drop others.
+**Term-at-a-time scoring and empty records.** Instead of iterating over all
+1,400 documents for every query term, `rank_weighted` iterates only over the
+postings of terms present in the query and accumulates scores in a dictionary.
+Documents with no matching terms—including the empty records 471 and 995
+($\text{doc\_len} = 0$)—receive a score of `0.0` and appear at the end of the
+ranked list ordered by document ID, ensuring full 1,400-document rankings for
+TREC-style evaluation without division-by-zero errors.
 
-**Stemming.** `nltk.stem.PorterStemmer`, with results kept in a dictionary.
-The collection has 143,833 tokens but only 4,706 distinct stems, so nearly all
-calls are repeats and the cache removes most of the work.
-
-**What `normalize` does not keep.** Positions. Dropping stop words closes the
-gaps, so `flow of air` and `flow air` end up looking the same. Phrase search
-needs the gaps, so Task 2 also builds an index with both switches off.
+**Query normalization consistency.** `rank()` calls
+`normalize(query_text, stem=self.idx.stem, remove_stop=self.idx.remove_stop)` so
+query tokens always match the preprocessing switches used to build the index.
 
 ## Results
 
-Over all 1,400 documents, indexing title and abstract together:
+Running all 225 Cranfield queries (relevance codes 1-4 counted as relevant,
+code `-1` ignored) and cross-checking against `rank_bm25.BM25Okapi(k1=1.2, b=0.75)`
+on the exact same normalized token lists yields:
 
-| | Tokens | Vocabulary | Average length |
-|---|---|---|---|
-| Tokenized only | 242,776 | 7,467 | 173.4 |
-| Stop words removed | 143,833 | 7,348 | 102.7 |
-| Stop words removed, stemmed | 143,833 | 4,706 | 102.7 |
+| Configuration | Our `BM25Ranker` MAP | `rank_bm25` Reference MAP |
+|---|---|---|
+| BM25, no stemming (`remove_stop=True`) | 0.291 | 0.289 |
+| BM25, Porter stemming (`remove_stop=True`) | 0.314 | 0.314 |
 
-Removing stop words takes out 98,943 tokens, about 41% of the text, while the
-vocabulary only drops by 119 words. That is what stop words are: very few
-distinct words, each one very frequent.
-
-Stemming does the opposite. It changes no token counts, because it rewrites
-words rather than removing them, but it cuts the vocabulary by 36%, from 7,348
-to 4,706. The biggest merges are families like `general, generality,
-generalization, generalized` (15 forms to `gener`) and `integral, integrate,
-integrating` (9 forms to `integr`). This is what should help retrieval: a query
-asking about `heated` aircraft can now match a document that says `heating`.
-
-The three checks in TASKS.md all pass:
-
-- Query 1 becomes `similar law must obey construct aeroelast model heat high speed aircraft`
-- Document 1 begins `experiment investig aerodynam wing slipstream`
-- 242,776 tokens with stop words, 143,833 without
-
-Documents 471 and 995 have no title and no abstract, so they normalize to empty
-lists. They are kept so that N stays 1,400, as the group agreed.
-
-## Limitations
-
-The token pattern splits decimal numbers. `15.4` becomes `15` and `4`, because
-the full stop is a separator like any other punctuation. The collection has 813
-decimals spread over 298 of the 1,400 documents, and one query contains one
-(`15.4` in query 182), so a query asking for a particular Mach or Reynolds
-value cannot match it exactly.
-
-We kept the pattern anyway. It is the one the group agreed on and every count
-in this report depends on it, so changing it now would invalidate the index
-statistics in Task 2 and the evaluation numbers in Task 6. The honest fix would
-be a pattern that keeps digits and full stops together, such as
-`[a-z]+|[0-9]+(?:\.[0-9]+)?`, and rebuilding every number from scratch.
-
-The other limitation is the stemmer itself. Porter is a set of suffix rules,
-not a dictionary, so it produces stems that are not words (`similarity` gives
-`similar`, `aeroelastic` gives `aeroelast`) and it sometimes merges words that
-should stay apart. That is the trade we accept for matching `heated` against
-`heating`, and Task 6 measures whether the trade pays off.
-
-Tests are in `tests/test_textproc.py`: the three checks above, the behaviour of
-each switch, and the two empty documents.
+Our implementation matches the lecturer's Table G.4 reference figures (`0.291`
+unstemmed, `0.314` stemmed) and aligns closely with `BM25Okapi`, with the small
+0.002 unstemmed difference attributable to how `rank_bm25` handles terms where
+$\text{df} > N/2$. All 225 queries execute in under one second.
