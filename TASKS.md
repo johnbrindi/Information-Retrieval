@@ -10,7 +10,7 @@ When all 8 tasks are merged, the project is complete.
 | 2 | Positional inverted index, save/load, statistics | `ubasearch/index.py`, `scripts/build_index.py` | M2 | | Abongwa Benedict|
 | 3 | Boolean (AND/OR/NOT) and phrase search | `ubasearch/boolean.py` | M3 | 2 | Joel Tchouamo |
 | 4 | tf-idf + cosine ranking | `ubasearch/ranking.py` (`TfIdfRanker`) | M4 | 3 (with 5) | Will Verdze |
-| 5 | BM25 ranking + check against `rank_bm25` | `ubasearch/ranking.py` (`BM25Ranker`), `tests/test_bm25_check.py` | M4 | | |
+| 5 | BM25 ranking + check against `rank_bm25` | `ubasearch/ranking.py` (`BM25Ranker`), `tests/test_bm25_check.py` | M4 | | Harrison Benyela |
 | 6 | Metrics + evaluation of all 225 queries | `ubasearch/metrics.py`, `scripts/evaluate.py` | M5 | 3 | |
 | 7 | Improvement: Rocchio pseudo-relevance feedback | `ubasearch/feedback.py`, `scripts/rocchio_experiment.py` | M6 | 2 | Betty Barbarah |
 | 8 | Interface: snippets, command-line search, Flask page | `ubasearch/snippets.py`, `ubasearch/engine.py`, `scripts/search.py`, `scripts/app.py` | Interface | | Mazwewoh John Brindi |
