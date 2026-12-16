@@ -10,6 +10,7 @@ P@10, MAP and nDCG@10, and add one improvement (Rocchio pseudo-relevance feedbac
 - **Lecturer's documents:** [docs/](docs/): the project brief and the **step-by-step guide** (read the guide!)
 - **What to do:** [TASKS.md](TASKS.md) — 8 tasks, one per member
 - **How to contribute:** [CONTRIBUTING.md](CONTRIBUTING.md) — clone, branch, pull request
+- **Report:** [report/UBaSearch_Report.pdf](report/UBaSearch_Report.pdf) (editable: [.docx](report/UBaSearch_Report.docx)); architecture diagram in [report/figures/](report/figures/)
 
 ## Milestones (from the project brief)
 
@@ -33,8 +34,9 @@ ubasearch/
   boolean.py     Task 3
   ranking.py     Task 4 (tf-idf), Task 5 (BM25)
   metrics.py     Task 6   (average_precision given)
-  feedback.py    Task 7
+  feedback.py    Task 7 (experiment: scripts/rocchio_experiment.py)
   snippets.py    Task 8
+  engine.py      Task 8 (search engine used by the command line and the web page)
 scripts/         build_index (Task 2), evaluate (Task 6), search + app (Task 8)
 tests/           conftest.py has a 3-document sample; add a test file per module
 docs/            lecturer's project brief and step-by-step guide (PDF)
@@ -42,26 +44,41 @@ data/            Cranfield files + the lecturer's starter.py and verify_data.py 
 report/          report sections and figures (Task 1)
 ```
 
-## Running (once the tasks are done)
+## Running
 
 ```bash
-python data/verify_data.py     # check the data files
-python data/starter.py         # lecturer's baseline: MAP = 0.2689
-python -m scripts.build_index  # build and save the index, print the statistics
-python -m scripts.search       # search from the command line
-python -m scripts.evaluate     # results table
-python -m pytest               # tests
+pip install -r requirements.txt
+python data/verify_data.py          # check the data files
+python -m scripts.build_index       # build and save the four indexes, print their statistics
+python -m scripts.search            # command-line search (type :help for examples)
+python -m scripts.app               # web page on http://127.0.0.1:5000
+python -m scripts.rocchio_experiment --stem   # Rocchio improvement against BM25
+python -m scripts.evaluate          # results table (Task 6)
+python -m pytest                    # tests
 ```
+
+## Hosting the web page online (Render, free)
+
+1. Sign in at <https://render.com> with GitHub.
+2. **New + → Blueprint**, choose this repository. Render reads `render.yaml`: it installs the
+   requirements, builds the indexes and starts `gunicorn scripts.app:app`.
+3. After the first deploy (a few minutes) the page is at `https://ubasearch.onrender.com`
+   (or the name Render shows). A free service sleeps when unused; the first visit then takes about a minute.
 
 ## Results
 
+`python -m scripts.evaluate` prints this table (all 225 queries; codes 1-4 relevant, code -1 left out,
+nDCG gains 4, 3, 2, 1; BM25 k1 = 1.2, b = 0.75; title + abstract, stop words removed).
+
 | Configuration | P@10 | MAP | nDCG@10 |
 |---|---|---|---|
-| tf-idf (stemmed) | | | |
-| tf-idf (no stemming) | | | |
-| BM25 (stemmed) | | | |
-| BM25 (no stemming) | | | |
-| BM25 + Rocchio PRF | | | |
+| tf-idf with cosine, no stemming | 0.2044 | 0.2542 | 0.3096 |
+| tf-idf with cosine, Porter stemming | 0.2209 | 0.2764 | 0.3369 |
+| BM25, no stemming | 0.2307 | 0.2909 | 0.3557 |
+| BM25, Porter stemming | 0.2387 | 0.3146 | 0.3724 |
+| **BM25 + Rocchio feedback, Porter stemming** | **0.2573** | **0.3386** | **0.3888** |
+
+Rocchio feedback (k = 10, m = 10, w = 0.5, fixed in advance): 127 queries better, 94 worse, 4 unchanged.
 
 ## Acknowledgements
 Everything in `data/` comes from the lecturer's project pack. The Cranfield 1400 collection is from the

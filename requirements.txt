@@ -1,5 +1,6 @@
 nltk
 numpy
+flask          # web interface
+gunicorn       # serves the web interface when it is hosted online
 rank_bm25      # only to check our own BM25 numbers
-flask          # optional web interface
 pytest
