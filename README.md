@@ -33,8 +33,9 @@ ubasearch/
   boolean.py     Task 3
   ranking.py     Task 4 (tf-idf), Task 5 (BM25)
   metrics.py     Task 6   (average_precision given)
-  feedback.py    Task 7
+  feedback.py    Task 7 (experiment: scripts/rocchio_experiment.py)
   snippets.py    Task 8
+  engine.py      Task 8 (search engine used by the command line and the web page)
 scripts/         build_index (Task 2), evaluate (Task 6), search + app (Task 8)
 tests/           conftest.py has a 3-document sample; add a test file per module
 docs/            lecturer's project brief and step-by-step guide (PDF)
@@ -42,15 +43,17 @@ data/            Cranfield files + the lecturer's starter.py and verify_data.py 
 report/          report sections and figures (Task 1)
 ```
 
-## Running (once the tasks are done)
+## Running
 
 ```bash
-python data/verify_data.py     # check the data files
-python data/starter.py         # lecturer's baseline: MAP = 0.2689
-python -m scripts.build_index  # build and save the index, print the statistics
-python -m scripts.search       # search from the command line
-python -m scripts.evaluate     # results table
-python -m pytest               # tests
+pip install -r requirements.txt
+python data/verify_data.py          # check the data files
+python -m scripts.build_index       # build and save the four indexes, print their statistics
+python -m scripts.search            # command-line search (type :help for examples)
+python -m scripts.app               # web page on http://127.0.0.1:5000
+python -m scripts.rocchio_experiment --stem   # Rocchio improvement against BM25
+python -m scripts.evaluate          # results table (Task 6)
+python -m pytest                    # tests
 ```
 
 ## Results

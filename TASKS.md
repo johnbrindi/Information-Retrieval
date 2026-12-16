@@ -13,7 +13,7 @@ When all 8 tasks are merged, the project is complete.
 | 5 | BM25 ranking + check against `rank_bm25` | `ubasearch/ranking.py` (`BM25Ranker`), `tests/test_bm25_check.py` | M4 | | |
 | 6 | Metrics + evaluation of all 225 queries | `ubasearch/metrics.py`, `scripts/evaluate.py` | M5 | 3 | |
 | 7 | Improvement: Rocchio pseudo-relevance feedback | `ubasearch/feedback.py`, `scripts/rocchio_experiment.py` | M6 | 2 | Betty Barbarah |
-| 8 | Interface: snippets, command-line search, Flask page | `ubasearch/snippets.py`, `scripts/search.py`, `scripts/app.py` | Interface | | |
+| 8 | Interface: snippets, command-line search, Flask page | `ubasearch/snippets.py`, `ubasearch/engine.py`, `scripts/search.py`, `scripts/app.py` | Interface | | Mazwewoh John Brindi |
 
 ## Start here (updated 9 December)
 
@@ -39,18 +39,18 @@ you go on.**
 Waiting for another task? Write your code now using the function names in the files,
 and test it on the 3 sample documents in `tests/conftest.py`.
 
-### The three indexes (everyone read this)
-Task 2 builds three indexes, because ranking works better without stop words (*the, of, a*) but
-phrases like `"flow of air"` need them.
+### The four indexes (everyone read this)
+Task 2 builds four indexes and saves them in `index/` (not committed; built on first use).
+Load one with `from ubasearch.index import load_index; idx = load_index("default")`.
 
-| File | `stem` | `remove_stop` | Used for |
+| Name | `stem` | `remove_stop` | Used for |
 |---|---|---|---|
-| `index_plain.pkl` | False | False | Boolean and phrase search (Tasks 3, 8) |
-| `index_nostem.pkl` | False | True | Ranking without stemming (Tasks 4, 5, 6) |
-| `index_stem.pkl` | True | True | Ranking with stemming (Tasks 4, 5, 6, 7, 8) |
+| `default` | True | True | Ranking with stemming (Tasks 4, 5, 6, 7, 8) |
+| `nostem` | False | True | Ranking without stemming (Tasks 4, 5, 6) |
+| `phrase` | True | False | Boolean and phrase search in the interface (Task 8) |
+| `raw` | False | False | The guide's Boolean test counts and index statistics (Tasks 2, 3) |
 
-**Queries must be processed like the index they search.** In ranking code always write:
-`normalize(query, stem=idx.stem, remove_stop=idx.remove_stop)`
+**Queries must be processed like the index they search:** always use `idx.normalize_query(query)`.
 
 ### Group decisions (don't change them alone)
 - Index title + abstract: `doc["T"] + " " + doc["W"]`.
