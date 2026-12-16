@@ -9,10 +9,13 @@
    python3 -m venv .venv
    source .venv/bin/activate          # Windows: .venv\Scripts\activate
    pip install -r requirements.txt
-   python -c "import nltk; nltk.download('stopwords')"
    ```
-3. Copy `cran.all.1400`, `cran.qry`, `cranqrel` from the LMS into `data/`.
-4. Check that it works: `python starter.py` should print `MAP = 0.778`, and `python -m pytest` should pass.
+3. The data is already in `data/`; nothing to download. Check that everything works:
+   - `python data/verify_data.py` ends with `All counts match the published collection`
+   - `python data/starter.py` prints P@10 0.2200, MAP 0.2689, nDCG@10 0.3373
+   - `python -m pytest` passes
+
+**Cloned before 9 December?** Run `git checkout main && git pull`, then `git checkout your-branch && git merge main`.
 
 ## 2. For each task
 ```bash
@@ -36,6 +39,6 @@ git checkout task3-boolean && git merge main   # fix any conflicts, run the test
 
 ## Rules
 - Don't rename functions in the stubs.
-- Don't commit `data/cran*`, `.venv/` or `*.pkl` (`.gitignore` already skips them).
+- Don't edit the files in `data/`. Don't commit `.venv/` or `*.pkl` (`.gitignore` already skips them).
 - Code copied from the internet or the lecture notes must be credited in a comment.
 - Commit messages start with the task number: `Task 5: BM25 scoring`.

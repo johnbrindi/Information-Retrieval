@@ -43,8 +43,12 @@ def parse_queries(text):
     return queries
 
 
-def parse_qrels(text, max_code=3):
-    """Binary judgments: {qid: set(doc_ids)} with codes 1..max_code relevant."""
+def parse_qrels(text, max_code=4):
+    """Binary judgments: {qid: set(doc_ids)} with codes 1..max_code relevant.
+
+    Group decision: codes 1-4 are relevant and -1 is left out, as in the
+    lecturer's guide, so our numbers can be compared with its Table G.4.
+    """
     qrels = defaultdict(set)
     for line in text.strip().split("\n"):
         qid, doc_id, code = map(int, line.split())
