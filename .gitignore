@@ -8,6 +8,8 @@ venv/
 .DS_Store
 
 # generated index files
+index/
+results/
 *.pkl
 *.idx
 index_out/
