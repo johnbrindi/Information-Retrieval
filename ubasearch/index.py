@@ -18,14 +18,15 @@ Phrase search (M3): build the index with remove_stop=False. Dropping stop
 words closes the gaps between positions, so "past a flat plate" would look
 like "past flat plate" in the default index.
 
-Run `python index.py` to build, save, reload and verify the four indexes the
-project needs (default, phrase, nostem, raw) and print their statistics.
+Run `python -m scripts.build_index` (or `python -m ubasearch.index`) from the
+repository root to build, save, reload and verify the four indexes the project
+needs (default, phrase, nostem, raw) and print their statistics.
 """
 import json
 import sys
 from pathlib import Path
 
-from textproc import normalize
+from .textproc import normalize
 
 INDEX_DIR = Path(__file__).resolve().parent.parent / "index"
 
@@ -84,6 +85,20 @@ class InvertedIndex:
     def df(self, term):
         """Number of documents containing `term`."""
         return len(self.postings.get(term, ()))
+
+    @property
+    def N(self):
+        """Number of documents, including the empty records 471 and 995."""
+        return len(self.doc_len)
+
+    @property
+    def avgdl(self):
+        """Average processed document length (Lave in BM25)."""
+        return sum(self.doc_len.values()) / self.N if self.N else 0.0
+
+    def doc_ids(self):
+        """All document ids in increasing order."""
+        return sorted(self.doc_len)
 
     # ---- saving and loading -----------------------------------------
     def _postings_json(self):
@@ -180,12 +195,24 @@ def build_all(docs, index_dir=INDEX_DIR):
     return indexes
 
 
-def main():
-    from cranfield import load_collection
+def load_index(name, index_dir=INDEX_DIR):
+    """Load a saved index by name ("default", "phrase", "nostem" or "raw").
 
-    docs = load_collection()[0]
-    print(f"Parsed {len(docs)} documents. Building indexes...\n")
-    for name, index in build_all(docs).items():
+    If the file does not exist yet, every index is built and saved first, so
+    the ranking, evaluation and interface code never has to build one itself.
+    """
+    if name not in CONFIGS:
+        raise ValueError(f"unknown index '{name}', expected one of {list(CONFIGS)}")
+    path = index_path(name, index_dir)
+    if not path.exists():
+        from .cranfield import load_collection
+        build_all(load_collection()[0], index_dir)
+    return InvertedIndex.load(path)
+
+
+def print_stats(indexes):
+    """Print the statistics of every index, as reported in the report."""
+    for name, index in indexes.items():
         print(f"[{name}]  stem={index.stem}  remove_stop={index.remove_stop}")
         for key, value in index.stats().items():
             if isinstance(value, float):
@@ -196,6 +223,14 @@ def main():
                 shown = str(value)
             print(f"    {key:<22}{shown}")
         print()
+
+
+def main():
+    from .cranfield import load_collection
+
+    docs = load_collection()[0]
+    print(f"Parsed {len(docs)} documents. Building indexes...\n")
+    print_stats(build_all(docs))
     print(f"Indexes saved in {INDEX_DIR}")
 
 
