@@ -67,13 +67,18 @@ python -m pytest                    # tests
 
 ## Results
 
+`python -m scripts.evaluate` prints this table (all 225 queries; codes 1-4 relevant, code -1 left out,
+nDCG gains 4, 3, 2, 1; BM25 k1 = 1.2, b = 0.75; title + abstract, stop words removed).
+
 | Configuration | P@10 | MAP | nDCG@10 |
 |---|---|---|---|
-| tf-idf (stemmed) | | | |
-| tf-idf (no stemming) | | | |
-| BM25 (stemmed) | | | |
-| BM25 (no stemming) | | | |
-| BM25 + Rocchio PRF | | | |
+| tf-idf with cosine, no stemming | 0.2044 | 0.2542 | 0.3096 |
+| tf-idf with cosine, Porter stemming | 0.2209 | 0.2764 | 0.3369 |
+| BM25, no stemming | 0.2307 | 0.2909 | 0.3557 |
+| BM25, Porter stemming | 0.2387 | 0.3146 | 0.3724 |
+| **BM25 + Rocchio feedback, Porter stemming** | **0.2573** | **0.3386** | **0.3888** |
+
+Rocchio feedback (k = 10, m = 10, w = 0.5, fixed in advance): 127 queries better, 94 worse, 4 unchanged.
 
 ## Acknowledgements
 Everything in `data/` comes from the lecturer's project pack. The Cranfield 1400 collection is from the
