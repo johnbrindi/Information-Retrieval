@@ -1,15 +1,19 @@
-"""M3 - Boolean and phrase queries (Lectures 2, 3). Task 3 in TASKS.md."""
+"""M3 - Boolean and phrase queries (Lectures 2, 3). Task 3 in TASKS.md.
+
+For phrase queries use an index built with remove_stop=False ("phrase" or
+"raw"), so the positions of stop words inside a phrase are kept.
+"""
 import re
 
 
 def _normalize_query(text, idx):
-    """Normalize text using Task 1's normalize(remove_stop=False) if implemented, else basic tokenize."""
-    stem = getattr(idx, "stem", True)
-    try:
-        from ubasearch.textproc import normalize
-        return normalize(text, stem=stem, remove_stop=False)
-    except NotImplementedError:
-        return re.findall(r"[a-z0-9]+", text.lower())
+    """Process query text exactly as the index's documents were processed.
+
+    Using the index's own switches (stem, remove_stop) means the same query
+    works on every index: a phrase index keeps stop words, a ranking index
+    drops them.
+    """
+    return idx.normalize_query(text)
 
 
 def _all_doc_ids(idx):

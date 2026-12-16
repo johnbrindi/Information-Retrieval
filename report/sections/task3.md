@@ -13,8 +13,7 @@ Implemented Boolean and phrase query evaluation in `ubasearch/boolean.py` with u
   - Parses and evaluates expressions using recursive descent with operator precedence **`NOT > AND > OR`**, supporting unary `NOT`, binary `AND NOT` (via `and_not`), parentheses, and embedded quoted phrases.
 
 ## Design Choices
-- **Stop words kept in queries:** Both `phrase_search` and `boolean_search` normalize terms with `remove_stop=False` to match the positional index built in Task 2.
-- **Graceful fallback before Task 1 is merged:** `_normalize_query` calls `ubasearch.textproc.normalize` when available and falls back to `re.findall(r"[a-z0-9]+", text.lower())` if `textproc.normalize` still raises `NotImplementedError`.
+- **Queries processed like the index:** queries go through `idx.normalize_query`, which uses the same `stem` and `remove_stop` switches as the index being searched. Phrase search uses the `phrase` index (stop words kept), so a phrase such as `"past a flat plate"` is matched with its stop words in place.
 - **No Python sets:** All list merges (`intersect`, `union`, `and_not`) operate strictly on sorted lists in $O(|p_1| + |p_2|)$ time.
 
 ## Sample Results (3-Document Cranfield Sample)
@@ -25,3 +24,6 @@ Implemented Boolean and phrase query evaluation in `ubasearch/boolean.py` with u
 | `"plate flat"` | `[]` |
 | `wing OR plate AND NOT viscosity` | `[1, 3]` |
 | `(wing OR viscosity) AND NOT slipstream` | `[2]` |
+
+## Results on the Cranfield collection
+On the `raw` index (no stop-word removal, no stemming), all twelve test queries in the lecturer's guide (Table G.3) return exactly the expected number of documents, for example `boundary AND layer` 358, `"boundary layer"` 352 and `"boundary layer" AND NOT laminar` 173. These are tested in `tests/test_boolean.py`.
