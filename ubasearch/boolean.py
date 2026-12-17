@@ -185,18 +185,28 @@ def boolean_search(idx, query):
         return left
 
     def parse_and():
-        left = parse_not_or_atom()
+        # Collect the operands of a chain like a AND b AND NOT c first, then merge them
+        # shortest postings list first (Lecture 2, query optimisation): intermediate
+        # results stay small, and the answer is the same because AND is commutative.
+        included = [parse_not_or_atom()]
+        excluded = []
         while peek() and peek()[0] not in ("OR", ")"):
             if peek()[0] == "AND":
                 consume()
             if peek() and peek()[0] == "NOT":
                 consume()
-                right = parse_not_or_atom()
-                left = and_not(left, right)
+                excluded.append(parse_not_or_atom())
             else:
-                right = parse_not_or_atom()
-                left = intersect(left, right)
-        return left
+                included.append(parse_not_or_atom())
+        included.sort(key=len)
+        result = included[0]
+        for postings in included[1:]:
+            if not result:
+                break
+            result = intersect(result, postings)
+        for postings in excluded:
+            result = and_not(result, postings)
+        return result
 
     def parse_not_or_atom():
         if peek() and peek()[0] == "NOT":

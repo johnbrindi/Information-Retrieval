@@ -3,8 +3,7 @@
 SearchEngine loads the saved indexes once and answers queries in three modes:
 
 - ranked:  BM25 over the "default" index (stop words removed, Porter stemming),
-           optionally with Rocchio feedback; tf-idf is used if BM25 is not
-           available yet.
+           k1 = 1.2, b = 0.75, optionally with Rocchio feedback.
 - boolean: AND, OR, NOT, brackets and "quoted phrases" over the "phrase" index
            (Porter stemming, stop words kept so phrase positions are exact).
 - auto:    boolean if the query contains an operator or a quote, else ranked.
@@ -18,7 +17,7 @@ from dataclasses import dataclass, field
 from .boolean import _tokenize_boolean_query, boolean_search
 from .feedback import RocchioRanker
 from .index import load_index
-from .ranking import BM25Ranker, TfIdfRanker
+from .ranking import BM25Ranker
 from .snippets import NO_TITLE
 
 OPERATORS = ("AND", "OR", "NOT")
@@ -82,24 +81,14 @@ class SearchEngine:
     def __init__(self, ranking_index=None, boolean_index=None, feedback=False):
         self.ranking_index = ranking_index or load_index("default")
         self.boolean_index = boolean_index or load_index("phrase")
-        self.ranker, self.model = self._choose_ranker()
-        self.rocchio = None
-        if self.model == "BM25":
-            self.rocchio = RocchioRanker(self.ranker, self.ranking_index)
-        self.feedback = feedback and self.rocchio is not None
-
-    def _choose_ranker(self):
-        """BM25 (Task 5) if it is implemented, otherwise tf-idf (Task 4)."""
-        bm25 = BM25Ranker(self.ranking_index)
-        try:
-            bm25.rank("flow")
-            return bm25, "BM25"
-        except NotImplementedError:
-            return TfIdfRanker(self.ranking_index), "tf-idf"
+        self.ranker = BM25Ranker(self.ranking_index, k1=1.2, b=0.75)
+        self.model = "BM25"
+        self.rocchio = RocchioRanker(self.ranker, self.ranking_index)
+        self.feedback = feedback
 
     @property
     def feedback_available(self):
-        return self.rocchio is not None
+        return True
 
     @staticmethod
     def detect_mode(query):
@@ -108,7 +97,7 @@ class SearchEngine:
     def search(self, query, mode="auto", k=10, feedback=None):
         """Answer `query`. feedback=None uses the engine's setting; True/False overrides it
         for this query only (the web page uses this, so visitors do not share a setting)."""
-        use_feedback = self.feedback if feedback is None else (feedback and self.rocchio is not None)
+        use_feedback = self.feedback if feedback is None else feedback
         query = query.strip()
         if mode == "auto":
             mode = self.detect_mode(query)

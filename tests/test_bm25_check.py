@@ -2,7 +2,7 @@ import pytest
 
 from conftest import SAMPLE_DOCS, SAMPLE_QUERIES, SAMPLE_QRELS
 
-from ubasearch.cranfield import load_collection, parse_cranfield, parse_qrels, parse_queries
+from ubasearch.cranfield import load_collection, parse_cranfield, parse_queries
 from ubasearch.index import InvertedIndex
 from ubasearch.metrics import average_precision
 from ubasearch.ranking import BM25Ranker

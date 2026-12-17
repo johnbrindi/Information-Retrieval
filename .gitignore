@@ -13,3 +13,8 @@ results/
 *.pkl
 *.idx
 index_out/
+
+# editor and office lock files
+.~lock.*
+.fuse_hidden*
+~$*
