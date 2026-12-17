@@ -31,9 +31,9 @@ All values are within 0.002 of the lecturer's reference table. BM25 beats tf-idf
 | Query | AP without -> with stemming | Why |
 |---|---|---|
 | 144 | 0.625 -> 0.367 | `pressurized` was a precise clue: 18 documents, 4 of the 6 relevant ones. Its stem `pressur` also covers `pressure`, so it matches 551 documents and the clue loses its strength. |
-| 14 | 0.833 -> 0.591 | `papers` (8 documents) becomes `paper` (200 documents), none of them relevant. The query has only four content words, so this noise counts for a lot. |
+| 14 | 0.833 -> 0.591 | `papers` (8 documents) becomes `paper` (200 documents), none of them relevant. The query has only five content words, so this noise counts for a lot. |
 | 82 | 0.510 -> 0.318 | `methods`, `calculating`, `compare` and `experiment` now match 455, 328, 246 and 152 documents, but the relevant documents gain only a few matches. |
-| 141 | 0.326 -> 0.148 | Relevant documents matched more query terms (`stresses` 4 -> 6, `loaded` 1 -> 3), but generic words also grew (`load` 32 -> 199 documents, `solutions` 221 -> 406). |
+| 141 | 0.326 -> 0.148 | Relevant documents matched more query terms (`stresses` 4 -> 6, `loaded` 1 -> 3), but generic words also grew (`loaded` (32 documents) becomes `load` (199 documents), `solutions` 221 -> 406). |
 | 118 | 0.399 -> 0.225 | `effects` and `body` match 214 and 72 more documents with no extra relevant ones. Only `combination` gains a relevant document. |
 
 ## What the examples tell us
