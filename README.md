@@ -143,7 +143,7 @@ render.yaml      hosting configuration for Render
 | 3 (M3) | Tchouamo Gjomatchoua Joel Bryan | Boolean and phrase search |
 | 4 (M4) | Leinyuy-Yefon Will Verdze | tf-idf with cosine similarity |
 | 5 (M4) | Foncham Harrison Benyela | BM25 |
-| 6 (M5) | Roberta Musi Sambat Fondanui | Evaluation |
+| 6 (M5) | Roberta Musi Sambat Sambat | Evaluation |
 | 7 (M6) | Kouamo Noubiengang Betty | Rocchio feedback |
 | 8 (M3 + Interface) | Mazwewoh John Brindi N. | Search engine, interfaces, integration |
 
