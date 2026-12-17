@@ -10,7 +10,7 @@ P@10, MAP and nDCG@10, and add one improvement (Rocchio pseudo-relevance feedbac
 - **Lecturer's documents:** [docs/](docs/): the project brief and the **step-by-step guide** (read the guide!)
 - **What to do:** [TASKS.md](TASKS.md) — 8 tasks, one per member
 - **How to contribute:** [CONTRIBUTING.md](CONTRIBUTING.md) — clone, branch, pull request
-- **Report:** [report/UBaSearch_Report.pdf](report/UBaSearch_Report.pdf) (editable: [.docx](report/UBaSearch_Report.docx)); architecture diagram in [report/figures/](report/figures/)
+- **Report:** [report/UBaSearch_Report.pdf](report/UBaSearch_Report.pdf) (editable: [.docx](report/UBaSearch_Report.docx)); architecture diagram in [report/figures/](report/figures/) (made with PlantUML from `architecture.puml`)
 
 ## Milestones (from the project brief)
 
