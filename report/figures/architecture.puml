@@ -1,0 +1,59 @@
+@startuml architecture
+' UBaSearch architecture. Render online at https://www.plantuml.com/plantuml or https://www.planttext.com,
+' or import into draw.io (Arrange > Insert > Advanced > PlantUML).
+skinparam dpi 220
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 13
+skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam ArrowColor #333333
+skinparam packageStyle frame
+skinparam linetype ortho
+skinparam nodesep 35
+skinparam ranksep 45
+
+package "Offline indexing (run once)" {
+  artifact "cran.all.1400\n1,400 documents" as docs
+  component "cranfield.py\nparse .I .T .W" as parser
+  component "textproc.py (M1)\ntokenise, stop words,\nPorter stemming" as textproc
+  component "index.py (M2)\npositional inverted index" as indexer
+  database "index/*.json\ndefault | nostem\nphrase | raw" as store
+}
+
+package "Online query processing" {
+  component "Interface (user query)\nsearch.py (CLI) / app.py (Flask)" as ui
+  component "engine.py\nranked | Boolean | auto" as engine
+  component "boolean.py (M3)\nAND, OR, NOT, phrases" as boolean
+  component "ranking.py (M4)\ntf-idf + cosine, BM25" as ranking
+  component "feedback.py (M6)\nRocchio PRF" as feedback
+  component "snippets.py\ntop 10: title + snippet" as snippets
+}
+
+package "Evaluation (M5)" {
+  artifact "cran.qry\n225 queries" as queries
+  artifact "cranqrel\n1,837 judgments" as qrels
+  component "evaluate.py\nall configurations" as evaluate
+  component "metrics.py\nP@10, MAP, nDCG@10" as metrics
+  artifact "Results table" as results
+}
+
+docs --> parser
+parser --> textproc
+textproc --> indexer
+indexer --> store : save
+
+ui --> engine
+store --> engine : load
+engine --> boolean
+engine --> ranking
+ranking <--> feedback
+boolean --> snippets
+ranking --> snippets
+snippets --> ui : results
+
+queries --> evaluate
+store ..> evaluate : shared
+evaluate --> metrics
+qrels --> metrics
+metrics --> results
+@enduml
