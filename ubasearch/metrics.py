@@ -1,10 +1,4 @@
-"""M5 - Evaluation metrics (Lecture 8). Task 6 in TASKS.md.
-
-`ranking` is the list of document numbers, best first (all 1,400 of them).
-`relevant` is the set of relevant documents for P@k and AP: codes 1-4.
-`gains` is {doc_id: gain} for nDCG: code 1 -> 4, 2 -> 3, 3 -> 2, 4 -> 1;
-code -1 and unjudged documents have gain 0 (see cranfield.parse_graded_qrels).
-"""
+"""M5 - Evaluation metrics (Lecture 8). Task 6 in TASKS.md."""
 import math
 
 
@@ -19,24 +13,28 @@ def average_precision(ranking, relevant):
 
 
 def precision_at_k(ranking, relevant, k=10):
-    """Fraction of the top k documents that are relevant."""
+    """Task 6: the fraction of the top k documents that are relevant.
+
+    Always divides by k, even if the ranking is shorter than k.
+    """
     if k <= 0:
         return 0.0
-    return sum(1 for d in ranking[:k] if d in relevant) / k
+    hits = sum(1 for d in ranking[:k] if d in relevant)
+    return hits / k
 
 
-def dcg(gains):
-    """Discounted cumulative gain of a list of gains in rank order: sum g_i / log2(i + 1)."""
-    return sum(g / math.log2(rank + 1) for rank, g in enumerate(gains, start=1))
+def _dcg(gain_list):
+    """Discounted cumulative gain: the gain at rank r is divided by log2(r + 1)."""
+    return sum(g / math.log2(r + 1) for r, g in enumerate(gain_list, start=1))
 
 
 def ndcg_at_k(ranking, gains, k=10):
-    """DCG of the top k divided by the DCG of the best possible top k (Lecture 8)."""
-    actual = dcg([gains.get(d, 0) for d in ranking[:k]])
-    ideal = dcg(sorted(gains.values(), reverse=True)[:k])
-    return actual / ideal if ideal else 0.0
+    """Task 6: gains = {doc_id: graded gain}.
 
-
-def mean(values):
-    values = list(values)
-    return sum(values) / len(values) if values else 0.0
+    nDCG@k = DCG of our top k / DCG of the best possible top k.
+    A document that has no entry in `gains` is not relevant (gain 0).
+    """
+    got = [gains.get(d, 0) for d in ranking[:k]]
+    ideal = sorted(gains.values(), reverse=True)[:k]
+    best = _dcg(ideal)
+    return _dcg(got) / best if best else 0.0

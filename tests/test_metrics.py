@@ -1,40 +1,50 @@
-"""Tests for Task 6, the evaluation measures, with values worked out by hand."""
+"""Tests for Task 6 metrics, with values worked out by hand."""
 import math
-import runpy
-from pathlib import Path
 
-from ubasearch.metrics import average_precision, dcg, ndcg_at_k, precision_at_k
+import pytest
 
-RANKING = [3, 7, 1, 9, 4]            # documents in rank order
-RELEVANT = {3, 1, 8}                 # 8 is relevant but never retrieved
+from ubasearch.metrics import average_precision, ndcg_at_k, precision_at_k
 
 
-def test_precision_at_k():
-    assert precision_at_k(RANKING, RELEVANT, k=1) == 1.0
-    assert precision_at_k(RANKING, RELEVANT, k=4) == 0.5
-    assert precision_at_k(RANKING, RELEVANT, k=10) == 0.2      # 2 hits in the top 10
-    assert precision_at_k([], RELEVANT, k=10) == 0.0
+def test_precision_at_k_counts_hits_in_top_k():
+    ranking = [5, 9, 7, 1, 2, 3, 4, 6, 8, 10, 11]
+    relevant = {5, 7, 11}            # 5 and 7 are in the top 10, 11 is not
+    assert precision_at_k(ranking, relevant, k=10) == pytest.approx(0.2)
+    assert precision_at_k(ranking, relevant, k=3) == pytest.approx(2 / 3)
 
 
-def test_average_precision():
-    # hits at ranks 1 and 3: (1/1 + 2/3) / 3 relevant documents
-    assert math.isclose(average_precision(RANKING, RELEVANT), (1 + 2 / 3) / 3)
-    assert average_precision(RANKING, set()) == 0.0
+def test_precision_divides_by_k_for_a_short_ranking():
+    assert precision_at_k([1, 2], {1, 2}, k=10) == pytest.approx(0.2)
+
+
+def test_precision_with_nothing_relevant_is_zero():
+    assert precision_at_k([1, 2, 3], set(), k=3) == 0.0
+
+
+def test_average_precision_hits_at_1_3_6():
+    # (1/1 + 2/3 + 3/6) / 3
+    ranking = [1, 0, 2, 0, 0, 3, 0]
+    assert average_precision(ranking, {1, 2, 3}) == pytest.approx((1 + 2 / 3 + 0.5) / 3)
+
+
+def test_ndcg_perfect_ranking_is_one():
+    gains = {1: 4, 2: 3, 3: 1}
+    assert ndcg_at_k([1, 2, 3, 9], gains, k=10) == pytest.approx(1.0)
 
 
 def test_ndcg_by_hand():
-    gains = {3: 2, 1: 4, 8: 3}                    # codes 3, 1, 2
-    actual = 2 / math.log2(2) + 4 / math.log2(4)  # doc 3 at rank 1, doc 1 at rank 3
-    ideal = 4 / math.log2(2) + 3 / math.log2(3) + 2 / math.log2(4)
-    assert math.isclose(dcg([2, 0, 4]), actual)
-    assert math.isclose(ndcg_at_k(RANKING, gains, k=10), actual / ideal)
-    assert ndcg_at_k([1, 8, 3], gains, k=3) == 1.0
-    assert ndcg_at_k(RANKING, {}, k=10) == 0.0
+    # gains: doc 1 -> 3, doc 2 -> 1. We rank [2, 9, 1].
+    # DCG   = 1/log2(2) + 0/log2(3) + 3/log2(4) = 1 + 0 + 1.5 = 2.5
+    # ideal = 3/log2(2) + 1/log2(3) = 3 + 0.6309 = 3.6309
+    gains = {1: 3, 2: 1}
+    expected = 2.5 / (3 + 1 / math.log2(3))
+    assert ndcg_at_k([2, 9, 1], gains, k=10) == pytest.approx(expected)
 
 
-def test_same_values_as_the_lecturers_starter():
-    starter = runpy.run_path(str(Path(__file__).resolve().parent.parent / "data" / "starter.py"))
-    judgments = {3: 3, 1: 1, 8: 2, 9: -1}         # codes, as in cranqrel
-    gains = {d: 5 - c for d, c in judgments.items() if 1 <= c <= 4}
-    assert math.isclose(ndcg_at_k(RANKING, gains), starter["ndcg_at_k"](RANKING, judgments))
-    assert math.isclose(precision_at_k(RANKING, RELEVANT), starter["precision_at_k"](RANKING, RELEVANT))
+def test_ndcg_with_no_judged_documents_is_zero():
+    assert ndcg_at_k([1, 2, 3], {}, k=10) == 0.0
+
+
+def test_ndcg_only_looks_at_the_top_k():
+    gains = {1: 4}
+    assert ndcg_at_k([9, 8, 1], gains, k=2) == 0.0

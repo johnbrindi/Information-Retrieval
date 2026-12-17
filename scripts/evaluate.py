@@ -1,113 +1,134 @@
-"""Task 6 - run all 225 queries for every configuration and print the results table.
+"""Task 6: evaluate every ranker on all 225 queries and print the results table.
 
-    python -m scripts.evaluate
+Run from the project folder:   python -m scripts.evaluate
 
-Prints the index statistics and the results table (P@10, MAP, nDCG@10, averaged
-over all 225 queries), then the queries that stemming and Rocchio feedback helped
-and hurt most, for the discussion. Writes:
-    results/results_table.md   the table, ready for the README and the report
-    results/ap_per_query.csv   average precision of every query in every configuration
-
-Group decisions (report, section 2): codes 1-4 relevant, code -1 left out,
-nDCG gains 4, 3, 2, 1, judgments looked up with q["qid"] (not the .I number).
+For each configuration it computes P@10, MAP and nDCG@10, prints a table you
+can paste into the README, saves each query's average precision to
+results/ap_per_query.csv, and lists the queries where stemming helped most
+and hurt most (the material for the report note).
 """
 import csv
-import time
 from pathlib import Path
 
 from ubasearch.cranfield import load_collection
-from ubasearch.feedback import RocchioRanker
-from ubasearch.index import CONFIGS, load_index
-from ubasearch.metrics import average_precision, mean, ndcg_at_k, precision_at_k
-from ubasearch.ranking import BM25Ranker, TfIdfRanker
+from ubasearch.metrics import average_precision, ndcg_at_k, precision_at_k
 
 RESULTS_DIR = Path(__file__).resolve().parent.parent / "results"
 
 
-def evaluate(ranker, queries, qrels, graded, k=10):
-    """{qid: (P@10, AP, nDCG@10)} for every query."""
-    scores = {}
+def evaluate_ranker(rank, queries, qrels, graded, k=10):
+    """Score one ranker on every query.
+
+    rank(query_text) must return [(doc_id, score), ...], best first.
+    Returns (averages, per_query):
+      averages  = {"P@10": ..., "MAP": ..., "nDCG@10": ...}
+      per_query = {qid: {"P@10": ..., "AP": ..., "nDCG@10": ...}}
+    """
+    per_query = {}
     for q in queries:
-        ranking = [doc_id for doc_id, _ in ranker.rank(q["W"])]
-        relevant, gains = qrels[q["qid"]], graded[q["qid"]]
-        scores[q["qid"]] = (precision_at_k(ranking, relevant, k),
-                            average_precision(ranking, relevant),
-                            ndcg_at_k(ranking, gains, k))
-    return scores
+        qid = q["qid"]                          # never q["id"]: see TASKS.md
+        ranking = [doc_id for doc_id, _ in rank(q["W"])]
+        relevant = qrels.get(qid, set())
+        per_query[qid] = {
+            "P@10": precision_at_k(ranking, relevant, k),
+            "AP": average_precision(ranking, relevant),
+            "nDCG@10": ndcg_at_k(ranking, graded.get(qid, {}), k),
+        }
+    n = len(per_query)
+    averages = {
+        "P@10": sum(v["P@10"] for v in per_query.values()) / n,
+        "MAP": sum(v["AP"] for v in per_query.values()) / n,
+        "nDCG@10": sum(v["nDCG@10"] for v in per_query.values()) / n,
+    }
+    return averages, per_query
 
 
 def configurations():
-    """(name, ranker) for every row of the results table."""
-    nostem, stem = load_index("nostem"), load_index("default")
-    bm25_stem = BM25Ranker(stem, k1=1.2, b=0.75)
+    """(row name, index name, ranker class). Task 7 adds the Rocchio row here."""
+    from ubasearch.ranking import BM25Ranker, TfIdfRanker
     return [
-        ("tf-idf with cosine, no stemming", TfIdfRanker(nostem)),
-        ("tf-idf with cosine, Porter stemming", TfIdfRanker(stem)),
-        ("BM25, no stemming", BM25Ranker(nostem, k1=1.2, b=0.75)),
-        ("BM25, Porter stemming", bm25_stem),
-        ("BM25 + Rocchio feedback, Porter stemming", RocchioRanker(bm25_stem, stem, k=10, n_terms=10, weight=0.5)),
+        ("tf-idf (stemmed)", "default", TfIdfRanker),
+        ("tf-idf (no stemming)", "nostem", TfIdfRanker),
+        ("BM25 (stemmed)", "default", BM25Ranker),
+        ("BM25 (no stemming)", "nostem", BM25Ranker),
     ]
 
 
-def print_index_statistics():
-    print("Index statistics (title + abstract)\n")
-    print(f"| {'Index':<8} | stem  | stop words | Vocabulary | Postings | Tokens  | Avg length |")
-    print("|----------|-------|------------|------------|----------|---------|------------|")
-    for name, options in CONFIGS.items():
-        s = load_index(name).stats()
-        stop = "removed" if options["remove_stop"] else "kept"
-        print(f"| {name:<8} | {str(options['stem']):<5} | {stop:<10} | {s['vocabulary_size']:>10,} | "
-              f"{s['num_postings']:>8,} | {s['total_tokens']:>7,} | {s['avg_doc_len']:>10.1f} |")
-    print()
+def build_rank_function(index_name, ranker_class):
+    """Load the index, build the ranker and return its rank() function.
+
+    Returns None if the ranker is not implemented yet (Task 5 not merged).
+    """
+    from ubasearch.index import load_index
+    ranker = ranker_class(load_index(index_name))
+    try:
+        ranker.rank("flow")
+    except NotImplementedError:
+        return None
+    return ranker.rank
 
 
-def results_table(rows):
+def format_table(rows):
     lines = ["| Configuration | P@10 | MAP | nDCG@10 |", "|---|---|---|---|"]
-    for name, scores in rows:
-        p, ap, nd = (mean(v[i] for v in scores.values()) for i in range(3))
-        lines.append(f"| {name} | {p:.4f} | {ap:.4f} | {nd:.4f} |")
+    for name, avg in rows:
+        lines.append(f"| {name} | {avg['P@10']:.3f} | {avg['MAP']:.3f} | {avg['nDCG@10']:.3f} |")
     return "\n".join(lines)
 
 
-def compare(before, after, queries, label, n=5):
-    """Print how many queries got better or worse, and the n biggest changes each way."""
+def save_per_query_ap(path, results):
+    """results = {row name: per_query}. One line per query, one column per row."""
+    names = list(results)
+    qids = sorted(next(iter(results.values())))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow(["qid"] + names)
+        for qid in qids:
+            writer.writerow([qid] + [f"{results[n][qid]['AP']:.4f}" for n in names])
+
+
+def stemming_effect(results, queries, model, top=5):
+    """Print the queries where stemming changed AP the most (for the report note)."""
+    stem, plain = results.get(f"{model} (stemmed)"), results.get(f"{model} (no stemming)")
+    if not stem or not plain:
+        return
     text = {q["qid"]: q["W"] for q in queries}
-    change = {qid: after[qid][1] - before[qid][1] for qid in before}
-    better = sum(d > 1e-9 for d in change.values())
-    worse = sum(d < -1e-9 for d in change.values())
-    print(f"\n{label}: {better} queries better, {worse} worse, {len(change) - better - worse} unchanged (AP)")
-    ordered = sorted(change, key=change.get)
-    for qid in ordered[::-1][:n] + ordered[:n]:
-        print(f"  q{qid:<3} {change[qid]:+.3f}  AP {before[qid][1]:.3f} -> {after[qid][1]:.3f}  {text[qid][:80]}")
+    diffs = sorted(((stem[q]["AP"] - plain[q]["AP"], q) for q in stem), reverse=True)
+    better = sum(1 for d, _ in diffs if d > 1e-9)
+    worse = sum(1 for d, _ in diffs if d < -1e-9)
+    print(f"\n{model}: stemming improved AP on {better} queries, hurt {worse}, "
+          f"left {len(diffs) - better - worse} unchanged.")
+    for title, chosen in (("helped most", diffs[:top]), ("hurt most", diffs[::-1][:top])):
+        print(f"\nStemming {title} ({model}):")
+        for d, qid in chosen:
+            print(f"  query {qid:3d}  AP {plain[qid]['AP']:.3f} -> {stem[qid]['AP']:.3f}  "
+                  f"({d:+.3f})  {text[qid][:70]}")
 
 
 def main():
     docs, queries, qrels, graded = load_collection()
-    print(f"{len(docs)} documents, {len(queries)} queries, {sum(len(v) for v in qrels.values())} relevant judgments (codes 1-4)\n")
-    print_index_statistics()
-
-    rows = []
-    for name, ranker in configurations():
-        start = time.perf_counter()
-        rows.append((name, evaluate(ranker, queries, qrels, graded)))
-        print(f"  ran {name:<42} {time.perf_counter() - start:5.2f} s")
-    table = results_table(rows)
-    print("\nResults over all 225 queries\n")
-    print(table)
-
-    runs = dict(rows)
-    compare(runs["BM25, no stemming"], runs["BM25, Porter stemming"], queries, "Stemming (BM25)")
-    compare(runs["tf-idf with cosine, Porter stemming"], runs["BM25, Porter stemming"], queries, "BM25 vs tf-idf (stemming)")
-    compare(runs["BM25, Porter stemming"], runs["BM25 + Rocchio feedback, Porter stemming"], queries, "Rocchio feedback")
-
+    print(f"{len(docs)} documents, {len(queries)} queries, {len(qrels)} judged queries\n")
+    rows, results = [], {}
+    for name, index_name, ranker_class in configurations():
+        rank = build_rank_function(index_name, ranker_class)
+        if rank is None:
+            print(f"Skipped {name}: this ranker is not implemented yet.")
+            continue
+        averages, per_query = evaluate_ranker(rank, queries, qrels, graded)
+        rows.append((name, averages))
+        results[name] = per_query
+        print(f"Done: {name}")
+    if not rows:
+        print("Nothing to evaluate.")
+        return
+    table = format_table(rows)
+    print("\n" + table)
     RESULTS_DIR.mkdir(exist_ok=True)
     (RESULTS_DIR / "results_table.md").write_text(table + "\n", encoding="utf-8")
-    with open(RESULTS_DIR / "ap_per_query.csv", "w", newline="", encoding="utf-8") as f:
-        writer = csv.writer(f)
-        writer.writerow(["qid"] + [name for name, _ in rows])
-        for q in queries:
-            writer.writerow([q["qid"]] + [f"{scores[q['qid']][1]:.4f}" for _, scores in rows])
-    print(f"\nSaved {RESULTS_DIR / 'results_table.md'} and {RESULTS_DIR / 'ap_per_query.csv'}")
+    save_per_query_ap(RESULTS_DIR / "ap_per_query.csv", results)
+    print(f"\nSaved {RESULTS_DIR / 'ap_per_query.csv'}")
+    for model in ("tf-idf", "BM25"):
+        stemming_effect(results, queries, model)
 
 
 if __name__ == "__main__":
