@@ -1,7 +1,7 @@
 # Report
 
-- **[UBaSearch_Report.pdf](UBaSearch_Report.pdf)** — the submitted report (cover page + 6 pages)
-- [UBaSearch_Report.docx](UBaSearch_Report.docx) — the same report in Word
+- **[Group1-UBaSearch-Report.pdf](Group1-UBaSearch-Report.pdf)** — the submitted report (cover page + 6 pages)
+- [Group1-UBaSearch-Report.docx](Group1-UBaSearch-Report.docx) — the same report in Word
 - [figures/architecture.jpg](figures/architecture.jpg) — architecture diagram, drawn with PlantUML from
   [figures/architecture.puml](figures/architecture.puml) (paste it into <https://www.plantuml.com/plantuml> to edit)
 - [sections/](sections/) — each member's notes on their task, used to write the report

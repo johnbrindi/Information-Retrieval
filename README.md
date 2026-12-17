@@ -8,7 +8,7 @@ evaluates every configuration with P@10, MAP and nDCG@10, and improves BM25 with
 pseudo-relevance feedback.
 
 - **Live demo:** <https://ubasearch.onrender.com> (free hosting: the first visit after a quiet period takes about a minute)
-- **Report:** [report/UBaSearch_Report.pdf](report/UBaSearch_Report.pdf) (editable [Word version](report/UBaSearch_Report.docx))
+- **Report:** [report/Group1-UBaSearch-Report.pdf](report/Group1-UBaSearch-Report.pdf) (editable [Word version](report/Group1-UBaSearch-Report.docx))
 - **Lecturer's brief and step-by-step guide:** [docs/](docs/)
 
 ## Quick start
@@ -25,15 +25,37 @@ python -m scripts.build_index       # builds and saves the four indexes in index
 
 ## Running queries
 
-**Command line**
+**Command line (works without a browser or internet, if the web page is unavailable)**
+
+After the two Quick start commands above, run:
 
 ```bash
-python -m scripts.search                        # interactive; type :help for the commands
-python -m scripts.search "heat transfer in boundary layers"
+python -m scripts.search                                     # interactive search; type :help
+python -m scripts.search "heat transfer in boundary layers"  # one ranked query, then exit
+python -m scripts.search 'wing AND lift AND NOT supersonic'  # one Boolean query
+python -m scripts.search '"boundary layer"'                  # one phrase query
 ```
 
-Inside the interactive search: `:ranked`, `:boolean`, `:auto` choose the mode, `:feedback` turns
-Rocchio feedback on or off, `:quit` leaves.
+Inside the interactive search:
+
+| Command | Effect |
+|---|---|
+| `:auto` | Boolean if the query has AND, OR, NOT or quotes, ranked otherwise (default) |
+| `:ranked` | always BM25 ranking |
+| `:boolean` | always Boolean search |
+| `:feedback` | turn Rocchio feedback on or off for ranked search |
+| `:help` / `:quit` | show the examples / leave |
+
+Example session:
+
+```text
+auto> :feedback
+  Rocchio feedback on
+auto+feedback> boundary layer transition
+  ... top 10 documents with number, title, score and snippet ...
+  10 of 856 matching documents · BM25 + Rocchio · 5 ms
+auto+feedback> :quit
+```
 
 **Web page**
 
@@ -61,7 +83,7 @@ Operators must be in capitals; precedence is NOT, then AND, then OR.
 ```bash
 python -m scripts.evaluate                      # results table for every configuration (below)
 python -m scripts.rocchio_experiment --stem     # Rocchio against BM25, per query; --tune for a held-out check
-python -m pytest -q                             # 59 tests
+python -m pytest -q                             # 66 tests
 ```
 
 `scripts/evaluate.py` also writes `results/results_table.md` and `results/ap_per_query.csv`
@@ -143,7 +165,7 @@ render.yaml      hosting configuration for Render
 | 3 (M3) | Tchouamo Gjomatchoua Joel Bryan | Boolean and phrase search |
 | 4 (M4) | Leinyuy-Yefon Will Verdze | tf-idf with cosine similarity |
 | 5 (M4) | Foncham Harrison Benyela | BM25 |
-| 6 (M5) | Roberta Musi Sambat Sambat | Evaluation |
+| 6 (M5) | Roberta Musi Sambat Nkweti | Evaluation |
 | 7 (M6) | Kouamo Noubiengang Betty | Rocchio feedback |
 | 8 (M3 + Interface) | Mazwewoh John Brindi N. | Search engine, interfaces, integration |
 

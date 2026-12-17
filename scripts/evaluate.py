@@ -44,13 +44,19 @@ def evaluate_ranker(rank, queries, qrels, graded, k=10):
 
 
 def configurations():
-    """(row name, index name, ranker class). Task 7 adds the Rocchio row here."""
+    """(row name, index name, function that builds the ranker from the index)."""
+    from ubasearch.feedback import RocchioRanker
     from ubasearch.ranking import BM25Ranker, TfIdfRanker
+
+    def rocchio(index):                     # Task 7: settings fixed before the run
+        return RocchioRanker(BM25Ranker(index, k1=1.2, b=0.75), index, k=10, n_terms=10, weight=0.5)
+
     return [
         ("tf-idf (stemmed)", "default", TfIdfRanker),
         ("tf-idf (no stemming)", "nostem", TfIdfRanker),
         ("BM25 (stemmed)", "default", BM25Ranker),
         ("BM25 (no stemming)", "nostem", BM25Ranker),
+        ("BM25 + Rocchio (stemmed)", "default", rocchio),
     ]
 
 
@@ -129,6 +135,19 @@ def main():
     print(f"\nSaved {RESULTS_DIR / 'ap_per_query.csv'}")
     for model in ("tf-idf", "BM25"):
         stemming_effect(results, queries, model)
+    feedback_effect(results)
+
+
+def feedback_effect(results):
+    """Print how many queries Rocchio feedback made better or worse (Task 7)."""
+    base, fb = results.get("BM25 (stemmed)"), results.get("BM25 + Rocchio (stemmed)")
+    if not base or not fb:
+        return
+    diffs = [fb[q]["AP"] - base[q]["AP"] for q in base]
+    better = sum(1 for d in diffs if d > 1e-9)
+    worse = sum(1 for d in diffs if d < -1e-9)
+    print(f"\nRocchio feedback: AP better on {better} queries, worse on {worse}, "
+          f"unchanged on {len(diffs) - better - worse}.")
 
 
 if __name__ == "__main__":
